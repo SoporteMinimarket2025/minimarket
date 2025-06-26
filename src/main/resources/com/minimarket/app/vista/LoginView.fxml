@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.controlador.LoginController"
+            stylesheets="@/estilos/estilos.css"
+            prefWidth="400.0" prefHeight="500.0"
+            styleClass="fondo">
+
+    <VBox alignment="CENTER" spacing="20"
+          AnchorPane.topAnchor="60.0"
+          AnchorPane.leftAnchor="30.0"
+          AnchorPane.rightAnchor="30.0">
+
+        <!-- Título -->
+        <Label text="🔐 Bienvenido" styleClass="titulo-ios"/>
+
+        <!-- Campo usuario -->
+        <TextField fx:id="txtUsername"
+                   promptText="Usuario"
+                   styleClass="input-ios"
+                   maxWidth="250"/>
+
+        <!-- Campo contraseña -->
+        <PasswordField fx:id="txtPassword"
+                       promptText="Contraseña"
+                       styleClass="input-ios"
+                       maxWidth="250"/>
+
+        <!-- Botón iniciar sesión -->
+        <Button text="Iniciar Sesión"
+                onAction="#iniciarSesion"
+                styleClass="boton-ios"
+                maxWidth="180"/>
+
+        <!-- Enlace para recuperar contraseña -->
+        <Hyperlink text="¿Olvidaste tu contraseña?"
+                   onAction="#recuperarContrasena"
+                   styleClass="link-ios"/>
+
+        <!-- Mensaje de estado -->
+        <Label fx:id="lblMensaje"
+               id="lblMensaje"
+               wrapText="true"
+               maxWidth="280"/>
+    </VBox>
+</AnchorPane>

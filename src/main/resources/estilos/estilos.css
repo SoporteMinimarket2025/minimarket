@@ -1,0 +1,51 @@
+.fondo {
+    -fx-background-color: linear-gradient(to bottom, #f0f3f5, #e2e6ea, #d3d9df); /* tres tonos claros */
+    -fx-padding: 20;
+}
+
+.titulo-ios {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-padding: 10 0 20 0;
+}
+
+.input-ios {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cfcfcf;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10;
+    -fx-font-size: 14px;
+    -fx-pref-height: 40px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 4, 0.5, 0, 1);
+}
+
+.boton-ios {
+    -fx-background-color: #007aff;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-font-size: 15px;
+    -fx-pref-height: 40px;
+    -fx-pref-width: 220px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 5, 0.5, 0, 2);
+}
+
+.boton-ios:hover {
+    -fx-background-color: #005bb5;
+}
+
+.link-ios {
+    -fx-text-fill: #007aff;
+    -fx-underline: true;
+    -fx-font-size: 13px;
+}
+
+#lblMensaje {
+    -fx-font-size: 13px;
+    -fx-text-fill: red;
+    -fx-font-weight: bold;
+    -fx-padding: 5;
+}

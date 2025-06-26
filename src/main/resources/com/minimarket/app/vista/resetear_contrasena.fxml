@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.controlador.ResetearContrasenaController"
+            stylesheets="@/estilos/estilos.css"
+            prefHeight="300.0" prefWidth="400.0"
+            styleClass="fondo">
+
+    <VBox alignment="CENTER" spacing="15"
+          AnchorPane.topAnchor="40.0"
+          AnchorPane.leftAnchor="50.0"
+          AnchorPane.rightAnchor="50.0">
+
+        <!-- Título -->
+        <Label text="🔒 Restablecer Contraseña" styleClass="titulo" />
+
+        <!-- Campo del token -->
+        <TextField fx:id="txtToken"
+                   promptText="Ingresa el código de recuperación"
+                   maxWidth="250"
+                   styleClass="input-ios"/>
+
+        <!-- Campo de nueva contraseña -->
+        <PasswordField fx:id="txtNuevaContrasena"
+                       promptText="Nueva contraseña"
+                       maxWidth="250"
+                       styleClass="input-ios"/>
+
+        <!-- Botón de acción -->
+        <Button text="Restablecer"
+                onAction="#restablecerContrasena"
+                maxWidth="150"
+                styleClass="boton-ios"/>
+
+        <!-- Botón para volver -->
+        <Button text="Volver al Login"
+                onAction="#irAlLogin"
+                maxWidth="150"
+                styleClass="boton-ios"/>
+
+        <!-- Mensaje de éxito o error -->
+        <Label fx:id="lblMensaje"
+               id="lblMensaje"
+               wrapText="true"
+               maxWidth="280"
+               styleClass="mensaje"/>
+    </VBox>
+</AnchorPane>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.controlador.RecuperarCuentaController"
+            stylesheets="@/estilos/estilos.css"
+            prefHeight="400.0" prefWidth="600.0">
+
+    <VBox alignment="CENTER" spacing="15"
+          AnchorPane.topAnchor="60.0"
+          AnchorPane.leftAnchor="100.0"
+          AnchorPane.rightAnchor="100.0">
+
+        <!-- Título con estilo -->
+        <Label text="🔐 Recuperar Cuenta" styleClass="titulo"/>
+
+        <!-- Campo de correo electrónico -->
+        <TextField fx:id="txtCorreo"
+                   promptText="Ingresa tu correo electrónico"
+                   maxWidth="300"
+                   styleClass="text-field"/>
+
+        <!-- Botón de recuperar -->
+        <Button text="Recuperar"
+                onAction="#recuperarCuenta"
+                maxWidth="200"
+                styleClass="button"/>
+
+        <!-- Etiqueta de resultado -->
+        <Label fx:id="lblResultado"
+               id="lblResultado"
+               wrapText="true"
+               maxWidth="350"/>
+    </VBox>
+</AnchorPane>

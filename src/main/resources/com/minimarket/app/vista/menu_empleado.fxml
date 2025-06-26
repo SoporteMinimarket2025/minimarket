@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            xmlns="http://javafx.com/javafx"
+            fx:controller="com.minimarket.app.controlador.MenuEmpleadoController"
+            prefWidth="600.0" prefHeight="400.0"
+            stylesheets="@/estilos/estilos.css">
+
+    <VBox spacing="20" alignment="CENTER" layoutX="100.0" layoutY="50.0">
+        <Label fx:id="lblBienvenida" text="Bienvenido EMPLEADO" styleClass="titulo"/>
+
+        <!-- Aquí puedes añadir funciones disponibles para el empleado -->
+        <!--
+        <Button text="Gestionar Ventas" onAction="#abrirVentas" prefWidth="200.0"/>
+        -->
+    </VBox>
+</AnchorPane>
+

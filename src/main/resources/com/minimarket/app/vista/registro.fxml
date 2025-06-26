@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            xmlns="http://javafx.com/javafx"
+            fx:controller="com.minimarket.app.controlador.UsuarioController"
+            stylesheets="@/estilos/estilos.css"
+            prefHeight="500.0" prefWidth="600.0">
+
+    <VBox alignment="CENTER" spacing="12" layoutX="100" layoutY="20" prefWidth="400">
+
+        <Label text="Registro de Usuario" styleClass="titulo"/>
+
+        <TextField fx:id="txtNombre" promptText="Nombre" styleClass="campo"/>
+        <TextField fx:id="txtApellido" promptText="Apellido" styleClass="campo"/>
+        <TextField fx:id="txtIdentificacion" promptText="Identificación" styleClass="campo"/>
+        <ComboBox fx:id="comboTipoIdentificacion" promptText="Tipo de Identificación" styleClass="combo"/>
+        <DatePicker fx:id="dateFechaNacimiento" promptText="Fecha de nacimiento" styleClass="campo"/>
+        <TextField fx:id="txtUsername" promptText="Usuario" styleClass="campo"/>
+        <PasswordField fx:id="txtPassword" promptText="Contraseña" styleClass="campo"/>
+        <TextField fx:id="txtCorreo" promptText="Correo" styleClass="campo"/>
+        <ComboBox fx:id="comboRol" promptText="Rol" styleClass="combo"/>
+
+        <HBox spacing="20" alignment="CENTER">
+            <Button text="Guardar" onAction="#guardarUsuario" styleClass="boton"/>
+            <Button text="Cancelar" onAction="#cancelarRegistro" styleClass="boton-cancelar"/>
+        </HBox>
+    </VBox>
+</AnchorPane>
