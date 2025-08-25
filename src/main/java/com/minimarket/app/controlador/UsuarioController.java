@@ -117,4 +117,8 @@ public class UsuarioController {
             stage.close();
         }
     }
+    public Usuario buscarPorIdentificacion(String identificacion) {
+        return usuarioDAO.buscarPorIdentificacion(identificacion);
+    }
+
 }

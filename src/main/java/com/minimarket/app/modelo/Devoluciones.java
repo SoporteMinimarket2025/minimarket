@@ -2,10 +2,8 @@ package com.minimarket.app.modelo;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 public class Devoluciones {
-    // Atributos
     private int id;
     private int ventaId;
     private int productoId;
@@ -16,7 +14,9 @@ public class Devoluciones {
     private BigDecimal montoReembolso;
     private String comentarios;
 
-    // Constructor
+    public Devoluciones() {
+    }
+
     public Devoluciones(int id, int ventaId, int productoId, int cantidad,
                         String motivo, LocalDateTime fechaDevolucion,
                         String estado, BigDecimal montoReembolso, String comentarios) {
@@ -31,47 +31,25 @@ public class Devoluciones {
         this.comentarios = comentarios;
     }
 
-    // Getters y Setters
-    public int getId() {
-        return id;
-    }
+    // Getters
+    public int getId() { return id; }
+    public int getVentaId() { return ventaId; }
+    public int getProductoId() { return productoId; }
+    public int getCantidad() { return cantidad; }
+    public String getMotivo() { return motivo; }
+    public LocalDateTime getFechaDevolucion() { return fechaDevolucion; }
+    public String getEstado() { return estado; }
+    public BigDecimal getMontoReembolso() { return montoReembolso; }
+    public String getComentarios() { return comentarios; }
 
-    public int getVentaId() {
-        return ventaId;
-    }
-
-    public int getProductoId() {
-        return productoId;
-    }
-
-    public int getCantidad() {
-        return cantidad;
-    }
-
-    public String getMotivo() {
-        return motivo;
-    }
-
-    public LocalDateTime getFechaDevolucion() {
-        return fechaDevolucion;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public BigDecimal getMontoReembolso() {
-        return montoReembolso;
-    }
-
-    public String getComentarios() {
-        return comentarios;
-    }
-
-    // Setters (opcionales, según necesites)
-    public void setMotivo(String motivo) {
-        this.motivo = motivo;
-    }
-
-    // ... otros setters
+    // Setters
+    public void setId(int id) { this.id = id; }
+    public void setVentaId(int ventaId) { this.ventaId = ventaId; }
+    public void setProductoId(int productoId) { this.productoId = productoId; }
+    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+    public void setMotivo(String motivo) { this.motivo = motivo; }
+    public void setFechaDevolucion(LocalDateTime fechaDevolucion) { this.fechaDevolucion = fechaDevolucion; }
+    public void setEstado(String estado) { this.estado = estado; }
+    public void setMontoReembolso(BigDecimal montoReembolso) { this.montoReembolso = montoReembolso; }
+    public void setComentarios(String comentarios) { this.comentarios = comentarios; }
 }

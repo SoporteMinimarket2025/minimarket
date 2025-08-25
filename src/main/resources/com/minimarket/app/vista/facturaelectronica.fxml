@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.vista.FacturaElectronicaVistaController"
+            prefWidth="600" prefHeight="500">
+
+    <VBox spacing="15" style="-fx-background-color: #ffffff;">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+
+        <!-- Título -->
+        <Label text="Gestión de Factura Electrónica"
+               style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+
+        <!-- Formulario -->
+        <GridPane hgap="10" vgap="10">
+            <Label text="ID Factura:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtIdFactura" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Código Autorización:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtCodigoAutorizacion" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <!-- Botones de acción -->
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button text="Agregar" onAction="#onAgregar"/>
+            <Button text="Actualizar" onAction="#onActualizar"/>
+            <Button text="Eliminar" onAction="#onEliminar"/>
+            <Button text="Limpiar" onAction="#onLimpiar"/>
+        </HBox>
+
+        <!-- Tabla de Facturas Electrónicas -->
+        <TableView fx:id="tablaFacturasElectronicas" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colIdFacturaElectronica" text="ID Electrónica" prefWidth="120"/>
+                <TableColumn fx:id="colIdFactura" text="ID Factura" prefWidth="120"/>
+                <TableColumn fx:id="colCodigoAutorizacion" text="Código Autorización" prefWidth="260"/>
+            </columns>
+        </TableView>
+
+    </VBox>
+</AnchorPane>

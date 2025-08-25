@@ -1,24 +1,27 @@
 package com.minimarket.app.modelo;
 
-import java.util.Date;
+import java.sql.Date;
 
 public class Factura {
+
     private int idFactura;
     private Date fecha;
     private double total;
+    private TipoFactura tipo;
+    private int idCliente;
+    private Cliente cliente; // Asociación
 
-    // Constructor vacío
     public Factura() {
     }
 
-    // Constructor con parámetros
-    public Factura(int idFactura, Date fecha, double total) {
+    public Factura(int idFactura, Date fecha, double total, TipoFactura tipo, int idCliente) {
         this.idFactura = idFactura;
         this.fecha = fecha;
         this.total = total;
+        this.tipo = tipo;
+        this.idCliente = idCliente;
     }
 
-    // Getters y Setters
     public int getIdFactura() {
         return idFactura;
     }
@@ -43,13 +46,39 @@ public class Factura {
         this.total = total;
     }
 
-    // Método toString para depuración
+    public TipoFactura getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoFactura tipo) {
+        this.tipo = tipo;
+    }
+
+    public int getIdCliente() {
+        return idCliente;
+    }
+
+    public void setIdCliente(int idCliente) {
+        this.idCliente = idCliente;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+
+    // ✔️ Útil para ComboBox o tabla
+    public String getNombreCliente() {
+        return (cliente != null)
+                ? cliente.getNombre() + " " + cliente.getApellido()
+                : "";
+    }
+
     @Override
     public String toString() {
-        return "Factura{" +
-                "idFactura=" + idFactura +
-                ", fecha=" + fecha +
-                ", total=" + total +
-                '}';
+        return "Factura #" + idFactura + " - Cliente: " + getNombreCliente();
     }
 }

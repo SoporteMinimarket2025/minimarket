@@ -2,23 +2,40 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.text.Font?>
 
 <AnchorPane xmlns:fx="http://javafx.com/fxml"
-            xmlns="http://javafx.com/javafx"
             fx:controller="com.minimarket.app.controlador.MenuAdminController"
-            prefHeight="400.0" prefWidth="600.0"
+            prefHeight="600.0" prefWidth="800.0"
             stylesheets="@/estilos/estilos.css">
 
-    <VBox alignment="CENTER" spacing="20" layoutX="150" layoutY="50" prefWidth="300">
+    <VBox alignment="CENTER" spacing="15" layoutX="240" layoutY="30" prefWidth="320">
+
         <Label fx:id="lblBienvenida" text="Bienvenido ADMIN" styleClass="titulo">
             <font>
-                <Font name="System Bold" size="18"/>
+                <Font name="System Bold" size="22"/>
             </font>
         </Label>
 
-        <Button text="Registrar Usuario" onAction="#abrirRegistroUsuario"/>
+        <!-- Módulos principales -->
+        <Button text="Usuarios" onAction="#abrirUsuarios" prefWidth="280"/>
+        <Button text="Clientes" onAction="#abrirClientes" prefWidth="280"/>
+        <Button text="Proveedores" onAction="#abrirProveedores" prefWidth="280"/>
+        <Button text="Inventario" onAction="#abrirInventario" prefWidth="280"/>
+        <Button text="Productos" onAction="#abrirProductos" prefWidth="280"/>
+        <Button text="Categorías" onAction="#abrirCategorias" prefWidth="280"/>
+        <Button text="Facturas" onAction="#abrirFacturas" prefWidth="280"/>
+        <!--<Button text="Factura Electrónica" onAction="#abrirFacturaElectronica" prefWidth="280"/>
+        -->
+        <Button text="Cuentas" onAction="#abrirCuentas" prefWidth="280"/>
+        <Button text="Movimientos de Cuenta" onAction="#abrirMovimientosCuenta" prefWidth="280"/>
+        <Button text="Ventas" onAction="#abrirVentas" prefWidth="280"/>
+        <Button text="Devoluciones" onAction="#abrirDevoluciones" prefWidth="280"/>
+        <Button text="Reportes" onAction="#abrirReportes" prefWidth="280"/>
+                <Separator prefWidth="280"/>
 
-        <Button text="Cerrar Sesión" onAction="#cerrarSesion"/>
-    </VBox>
-</AnchorPane>
+                <Button text="Cerrar Sesión" onAction="#cerrarSesion"
+                        style="-fx-background-color: #d9534f; -fx-text-fill: white;" prefWidth="280"/>
+
+            </VBox>
+        </AnchorPane>

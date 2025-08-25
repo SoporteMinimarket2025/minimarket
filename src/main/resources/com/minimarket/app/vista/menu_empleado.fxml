@@ -2,20 +2,30 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
 
 <AnchorPane xmlns:fx="http://javafx.com/fxml"
-            xmlns="http://javafx.com/javafx"
             fx:controller="com.minimarket.app.controlador.MenuEmpleadoController"
-            prefWidth="600.0" prefHeight="400.0"
+            prefHeight="600.0" prefWidth="800.0"
             stylesheets="@/estilos/estilos.css">
 
-    <VBox spacing="20" alignment="CENTER" layoutX="100.0" layoutY="50.0">
-        <Label fx:id="lblBienvenida" text="Bienvenido EMPLEADO" styleClass="titulo"/>
+    <VBox alignment="CENTER" spacing="15" layoutX="240" layoutY="30" prefWidth="320">
 
-        <!-- Aquí puedes añadir funciones disponibles para el empleado -->
-        <!--
-        <Button text="Gestionar Ventas" onAction="#abrirVentas" prefWidth="200.0"/>
-        -->
+        <Label fx:id="lblBienvenida" text="Bienvenido EMPLEADO" styleClass="titulo">
+            <font>
+                <Font name="System Bold" size="22"/>
+            </font>
+        </Label>
+
+        <Button text="Clientes" onAction="#abrirClientes" prefWidth="280"/>
+        <Button text="Ventas" onAction="#abrirVentas" prefWidth="280"/>
+        <Button text="Devoluciones" onAction="#abrirDevoluciones" prefWidth="280"/>
+        <Button text="Inventario" onAction="#abrirInventario" prefWidth="280"/>
+
+        <Separator prefWidth="280"/>
+
+        <Button text="Cerrar Sesión" onAction="#cerrarSesion"
+                style="-fx-background-color: #d9534f; -fx-text-fill: white;" prefWidth="280"/>
+
     </VBox>
 </AnchorPane>
-

@@ -1,121 +1,106 @@
-package com.minimarket.app.dao;
+package com.minimarket.app.controlador;
 
-import com.minimarket.app.modelo.Factura;
+import com.minimarket.app.dao.CuentaDAO;
+import com.minimarket.app.dao.FacturaDAO;
+import com.minimarket.app.dao.MovimientoCuentaDAO;
 import com.minimarket.app.modelo.Cuenta;
-import java.sql.*;
-import java.util.ArrayList;
+import com.minimarket.app.modelo.Factura;
+import com.minimarket.app.modelo.MovimientoCuenta;
+import com.minimarket.app.modelo.TipoFactura;
+import com.minimarket.app.modelo.TipoMovimiento; // 👈 asegúrate de tener este import arriba
+
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
-public class FacturaDAO {
-    private Connection connection;
+public class FacturaController {
 
-    public FacturaDAO(Connection connection) {
-        this.connection = connection;
+    private final FacturaDAO facturaDAO;
+    private final CuentaDAO cuentaDAO;
+    private final MovimientoCuentaDAO movimientoDAO;
+
+    public FacturaController() {
+        this.facturaDAO = new FacturaDAO();
+        this.cuentaDAO = new CuentaDAO();
+        this.movimientoDAO = new MovimientoCuentaDAO();
     }
 
-    // Crear una nueva factura
-    public boolean crearFactura(Factura factura) throws SQLException {
-        String sql = "INSERT INTO facturas (fecha, total, tipo, id_cliente) VALUES (?, ?, ?, ?)";
+    public List<Factura> listarFacturas() throws SQLException {
+        return facturaDAO.obtenerTodas();
+    }
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setDate(1, new java.sql.Date(factura.getFecha().getTime()));
-            stmt.setDouble(2, factura.getTotal());
-            stmt.setString(3, factura.getTipo());
-            stmt.setInt(4, factura.getIdCliente());
-
-            int affectedRows = stmt.executeUpdate();
-
-            if (affectedRows > 0) {
-                try (ResultSet rs = stmt.getGeneratedKeys()) {
-                    if (rs.next()) {
-                        factura.setIdFactura(rs.getInt(1));
-                        return true;
-                    }
-                }
-            }
-            return false;
+    public boolean registrarFactura(Factura factura) throws SQLException {
+        if (factura == null ||
+                factura.getTotal() <= 0 ||
+                factura.getIdCliente() <= 0 ||
+                factura.getTipo() == null ||
+                factura.getFecha() == null) {
+            throw new IllegalArgumentException("Datos incompletos o inválidos en la factura.");
         }
-    }
 
-    // Obtener factura por ID
-    public Factura obtenerFactura(int idFactura) throws SQLException {
-        String sql = "SELECT * FROM facturas WHERE id_factura = ?";
-        Factura factura = null;
+        boolean guardado = facturaDAO.guardar(factura);
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, idFactura);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    factura = new Factura();
-                    factura.setIdFactura(rs.getInt("id_factura"));
-                    factura.setFecha(rs.getDate("fecha"));
-                    factura.setTotal(rs.getDouble("total"));
-                    factura.setTipo(rs.getString("tipo"));
-                    factura.setIdCliente(rs.getInt("id_cliente"));
-                }
-            }
+        // Si se guardó y es una venta a crédito, actualizamos cuenta
+        if (guardado && factura.getTipo() == TipoFactura.CREDITO) {
+            procesarVentaCredito(factura);
         }
-        return factura;
+
+        return guardado;
     }
 
-    // Actualizar una factura
-    public boolean actualizarFactura(Factura factura) throws SQLException {
-        String sql = "UPDATE facturas SET fecha = ?, total = ?, tipo = ?, id_cliente = ? WHERE id_factura = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setDate(1, new java.sql.Date(factura.getFecha().getTime()));
-            stmt.setDouble(2, factura.getTotal());
-            stmt.setString(3, factura.getTipo());
-            stmt.setInt(4, factura.getIdCliente());
-            stmt.setInt(5, factura.getIdFactura());
-
-            return stmt.executeUpdate() > 0;
-        }
-    }
-
-    // Eliminar una factura
     public boolean eliminarFactura(int idFactura) throws SQLException {
-        String sql = "DELETE FROM facturas WHERE id_factura = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, idFactura);
-            return stmt.executeUpdate() > 0;
-        }
+        return facturaDAO.eliminar(idFactura);
     }
 
-    // Obtener todas las facturas de un cliente
-    public List<Factura> obtenerFacturasPorCliente(int idCliente) throws SQLException {
-        List<Factura> facturas = new ArrayList<>();
-        String sql = "SELECT * FROM facturas WHERE id_cliente = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, idCliente);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    Factura factura = new Factura();
-                    factura.setIdFactura(rs.getInt("id_factura"));
-                    factura.setFecha(rs.getDate("fecha"));
-                    factura.setTotal(rs.getDouble("total"));
-                    factura.setTipo(rs.getString("tipo"));
-                    factura.setIdCliente(rs.getInt("id_cliente"));
-
-                    facturas.add(factura);
-                }
-            }
-        }
-        return facturas;
+    public Factura buscarFacturaPorId(int id) throws SQLException {
+        return facturaDAO.buscarPorId(id);
     }
 
-    // Método para asociar una cuenta a una factura (si aplica)
-    public boolean asociarCuentaAFactura(int idFactura, int idCuenta) throws SQLException {
-        String sql = "UPDATE facturas SET id_cuenta = ? WHERE id_factura = ?";
+    public List<Factura> filtrarPorTipo(TipoFactura tipo) throws SQLException {
+        return facturaDAO.obtenerTodas().stream()
+                .filter(f -> f.getTipo() == tipo)
+                .collect(Collectors.toList());
+    }
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, idCuenta);
-            stmt.setInt(2, idFactura);
-            return stmt.executeUpdate() > 0;
+    public List<Factura> filtrarPorFecha(Date desde, Date hasta) throws SQLException {
+        return facturaDAO.obtenerTodas().stream()
+                .filter(f -> !f.getFecha().before(desde) && !f.getFecha().after(hasta))
+                .collect(Collectors.toList());
+    }
+
+    // 👉 Este método actualiza cuenta y agrega movimiento si es venta a crédito
+    private void procesarVentaCredito(Factura factura) {
+        int clienteId = factura.getIdCliente();
+        BigDecimal total = BigDecimal.valueOf(factura.getTotal());
+
+        Cuenta cuenta = cuentaDAO.obtenerCuentaPorClienteId(clienteId);
+
+        if (cuenta == null) {
+            cuenta = new Cuenta();
+            cuenta.setClienteId(clienteId);
+            cuenta.setSaldo(total);
+            cuenta.setFechaActualizacion(LocalDateTime.now());
+            cuentaDAO.crearCuenta(cuenta);
+
+            // volver a obtener para tener el idCuenta generado
+            cuenta = cuentaDAO.obtenerCuentaPorClienteId(clienteId);
+        } else {
+            BigDecimal nuevoSaldo = cuenta.getSaldo().add(total);
+            cuentaDAO.actualizarSaldo(cuenta.getIdCuenta(), nuevoSaldo);
         }
+
+        MovimientoCuenta movimiento = new MovimientoCuenta();
+        movimiento.setCuentaId(cuenta.getIdCuenta());
+        movimiento.setTipo(TipoMovimiento.COMPRA); // ✅ Enum, no String
+        movimiento.setMonto(total);
+        movimiento.setFecha(LocalDateTime.now());
+        movimiento.setObservacion("Compra a crédito - Factura #" + factura.getIdFactura());
+
+        movimientoDAO.registrarMovimiento(movimiento);
+
     }
 }

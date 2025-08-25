@@ -1,115 +1,126 @@
 package com.minimarket.app.dao;
 
+import com.minimarket.app.config.ConexionDB;
 import com.minimarket.app.modelo.Cuenta;
-import  com.minimarket.app.config.ConexionDB;
 
 import java.math.BigDecimal;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
 
 public class CuentaDAO {
 
-    // Método para obtener todas las cuentas
-    public List<Cuenta> obtenerTodasLasCuentas() {
-        List<Cuenta> cuentas = new ArrayList<>();
-        String sql = "SELECT * FROM cuenta";
-
-        try (Connection conn = ConexionDB.obtenerConexion();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-
-            while (rs.next()) {
-                cuentas.add(new Cuenta(
-                        rs.getInt("idCuenta"),
-                        rs.getString("nombreTitular"),
-                        rs.getBigDecimal("saldo")
-                ));
-            }
+    // Obtener cuenta por ID de cliente con conexión propia
+    public Cuenta obtenerCuentaPorClienteId(int clienteId) {
+        try (Connection conn = ConexionDB.obtenerConexion()) {
+            return obtenerCuentaPorClienteId(clienteId, conn);
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Error al obtener cuenta por cliente ID: " + e.getMessage());
+            return null;
         }
-        return cuentas;
     }
 
-    // Método para obtener una cuenta por ID
-    public Cuenta obtenerCuentaPorId(int idCuenta) {
-        String sql = "SELECT * FROM cuenta WHERE idCuenta = ?";
-        Cuenta cuenta = null;
-
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, idCuenta);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                cuenta = new Cuenta(
-                        rs.getInt("idCuenta"),
-                        rs.getString("nombreTitular"),
-                        rs.getBigDecimal("saldo")
-                );
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return cuenta;
-    }
-
-    // Método para insertar una nueva cuenta
-    public boolean insertarCuenta(Cuenta cuenta) {
-        String sql = "INSERT INTO cuenta (nombreTitular, saldo) VALUES (?, ?)";
-
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            stmt.setString(1, cuenta.getNombreTitular());
-            stmt.setBigDecimal(2, cuenta.getSaldo());
-
-            int filasAfectadas = stmt.executeUpdate();
-            if (filasAfectadas > 0) {
-                ResultSet rs = stmt.getGeneratedKeys();
+    // Obtener cuenta por ID de cliente usando conexión externa
+    public Cuenta obtenerCuentaPorClienteId(int clienteId, Connection conn) {
+        String sql = "SELECT * FROM cuenta WHERE cliente_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, clienteId);
+            try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    cuenta.setIdCuenta(rs.getInt(1));
+                    return mapearCuenta(rs);
                 }
-                return true;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Error al obtener cuenta por cliente ID (con conexión externa): " + e.getMessage());
         }
-        return false;
+        return null;
     }
 
-    // Método para actualizar una cuenta
-    public boolean actualizarCuenta(Cuenta cuenta) {
-        String sql = "UPDATE cuenta SET nombreTitular = ?, saldo = ? WHERE idCuenta = ?";
-
+    // Obtener cuenta por identificación del cliente
+    public Cuenta obtenerCuentaPorIdentificacionCliente(String identificacion) {
+        String sql = "SELECT c.id_cuenta, c.cliente_id, c.saldo, c.permitido_credito, c.fecha_actualizacion " +
+                "FROM cuenta c " +
+                "JOIN clientes cli ON c.cliente_id = cli.id " +
+                "WHERE cli.identificacion = ?";
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, identificacion);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapearCuenta(rs);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al obtener cuenta por identificación: " + e.getMessage());
+        }
+        return null;
+    }
 
-            stmt.setString(1, cuenta.getNombreTitular());
-            stmt.setBigDecimal(2, cuenta.getSaldo());
-            stmt.setInt(3, cuenta.getIdCuenta());
+    // Actualizar saldo de la cuenta con conexión propia
+    public boolean actualizarSaldo(int idCuenta, BigDecimal nuevoSaldo) {
+        try (Connection conn = ConexionDB.obtenerConexion()) {
+            return actualizarSaldo(idCuenta, nuevoSaldo, conn);
+        } catch (SQLException e) {
+            System.err.println("Error al actualizar saldo: " + e.getMessage());
+            return false;
+        }
+    }
 
+    // Actualizar saldo usando conexión externa
+    public boolean actualizarSaldo(int idCuenta, BigDecimal nuevoSaldo, Connection conn) {
+        String sql = "UPDATE cuenta SET saldo = ?, fecha_actualizacion = ? WHERE id_cuenta = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setBigDecimal(1, nuevoSaldo);
+            stmt.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
+            stmt.setInt(3, idCuenta);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Error al actualizar saldo (con conexión externa): " + e.getMessage());
         }
         return false;
     }
 
-    // Método para eliminar una cuenta por ID
-    public boolean eliminarCuenta(int idCuenta) {
-        String sql = "DELETE FROM cuenta WHERE idCuenta = ?";
 
+    // Crear cuenta
+    public boolean crearCuenta(Cuenta cuenta, Connection conn) {
+        String sql = "INSERT INTO cuenta (cliente_id, saldo, permitido_credito, fecha_actualizacion) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, cuenta.getClienteId());
+            stmt.setBigDecimal(2, cuenta.getSaldo() != null ? cuenta.getSaldo() : BigDecimal.ZERO);
+            stmt.setBoolean(3, cuenta.isPermitidoCredito());
+            stmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al crear cuenta (con conexión externa): " + e.getMessage());
+        }
+        return false;
+    }
+
+
+    // Obtener cuenta por ID de cuenta
+    public Cuenta obtenerPorId(int idCuenta) {
+        String sql = "SELECT * FROM cuenta WHERE id_cuenta = ?";
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setInt(1, idCuenta);
-            return stmt.executeUpdate() > 0;
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapearCuenta(rs);
+                }
+            }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Error al obtener cuenta por ID: " + e.getMessage());
         }
-        return false;
+        return null;
+    }
+
+    // Mapear ResultSet a objeto Cuenta
+    private Cuenta mapearCuenta(ResultSet rs) throws SQLException {
+        Cuenta cuenta = new Cuenta();
+        cuenta.setIdCuenta(rs.getInt("id_cuenta"));
+        cuenta.setClienteId(rs.getInt("cliente_id"));
+        cuenta.setSaldo(rs.getBigDecimal("saldo"));
+        cuenta.setPermitidoCredito(rs.getBoolean("permitido_credito"));
+        cuenta.setFechaActualizacion(rs.getTimestamp("fecha_actualizacion").toLocalDateTime());
+        return cuenta;
     }
 }

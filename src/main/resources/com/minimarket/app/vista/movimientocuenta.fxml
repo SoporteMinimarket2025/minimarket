@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.control.cell.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.vista.MovimientoCuentaVistaController"
+            prefWidth="800" prefHeight="600">
+
+    <VBox spacing="10" AnchorPane.topAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10" AnchorPane.bottomAnchor="10">
+        <Label text="Gestión de Movimientos de Cuenta" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+        <!-- Filtros -->
+        <HBox spacing="10">
+            <Label text="Cuenta ID:"/>
+            <TextField fx:id="txtCuentaId" promptText="ID Cliente"/>
+
+            <Label text="Tipo:"/>
+            <ComboBox fx:id="cbxTipo" prefWidth="120"/>
+
+            <Label text="Desde:"/>
+            <DatePicker fx:id="dpDesde"/>
+
+            <Label text="Hasta:"/>
+            <DatePicker fx:id="dpHasta"/>
+
+            <Button text="Buscar Movimientos" onAction="#onBuscarMovimientos"/>
+        </HBox>
+
+        <!-- Tabla de movimientos -->
+        <TableView fx:id="tablaMovimientos" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
+                <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
+                <TableColumn fx:id="colObservacion" text="Descripción" prefWidth="250"/>
+                <TableColumn fx:id="colMonto" text="Monto" prefWidth="100"/>
+                <TableColumn fx:id="colEliminar" text="Eliminar" prefWidth="100"/>
+            </columns>
+        </TableView>
+
+        <!-- Registro de abono por identificación -->
+        <HBox spacing="10">
+            <Label text="Identificación Cliente:"/>
+            <TextField fx:id="txtIdentificacionCliente" promptText="Cédula o ID" prefWidth="150"/>
+
+            <Label text="Monto Abono:"/>
+            <TextField fx:id="txtMontoAbono" promptText="Monto" prefWidth="100"/>
+
+            <Button text="Registrar Abono" onAction="#onRegistrarAbono"/>
+        </HBox>
+
+        <!-- Totales -->
+        <HBox spacing="20">
+            <Label text="Total Créditos: "/>
+            <Label fx:id="lblTotalCompra" style="-fx-font-weight: bold;"/>
+
+            <Label text="Total Abonos: "/>
+            <Label fx:id="lblTotalAbono" style="-fx-font-weight: bold;"/>
+
+            <Label text="Saldo: "/>
+            <Label fx:id="lblSaldo" style="-fx-font-weight: bold;"/>
+        </HBox>
+
+        <!-- Botones adicionales -->
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button text="Eliminar Todos" onAction="#onEliminarTodos"/>
+            <Button text="Exportar a Excel" onAction="#onExportarExcel"/>
+        </HBox>
+    </VBox>
+</AnchorPane>

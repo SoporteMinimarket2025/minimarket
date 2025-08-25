@@ -6,25 +6,11 @@ public class DetalleVenta {
     private int idDetalle;
     private int idVenta;
     private int idProducto;
+    private String nombreProducto;
     private int cantidad;
     private BigDecimal precioUnitario;
     private BigDecimal subtotal;
 
-    // Constructor vacío
-    public DetalleVenta() {
-    }
-
-    // Constructor con parámetros
-    public DetalleVenta(int idDetalle, int idVenta, int idProducto, int cantidad, BigDecimal precioUnitario, BigDecimal subtotal) {
-        this.idDetalle = idDetalle;
-        this.idVenta = idVenta;
-        this.idProducto = idProducto;
-        this.cantidad = cantidad;
-        this.precioUnitario = precioUnitario;
-        this.subtotal = subtotal;
-    }
-
-    // Getters y Setters
     public int getIdDetalle() {
         return idDetalle;
     }
@@ -49,12 +35,21 @@ public class DetalleVenta {
         this.idProducto = idProducto;
     }
 
+    public String getNombreProducto() {
+        return nombreProducto;
+    }
+
+    public void setNombreProducto(String nombreProducto) {
+        this.nombreProducto = nombreProducto;
+    }
+
     public int getCantidad() {
         return cantidad;
     }
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+        calcularSubtotal(); // recalcula cada vez que cambia la cantidad
     }
 
     public BigDecimal getPrecioUnitario() {
@@ -63,6 +58,7 @@ public class DetalleVenta {
 
     public void setPrecioUnitario(BigDecimal precioUnitario) {
         this.precioUnitario = precioUnitario;
+        calcularSubtotal(); // recalcula cada vez que cambia el precio
     }
 
     public BigDecimal getSubtotal() {
@@ -73,20 +69,12 @@ public class DetalleVenta {
         this.subtotal = subtotal;
     }
 
-    // Método para calcular el subtotal
+    // Ahora es público
     public void calcularSubtotal() {
-        this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(this.cantidad));
-    }
-
-    @Override
-    public String toString() {
-        return "DetalleVenta{" +
-                "idDetalle=" + idDetalle +
-                ", idVenta=" + idVenta +
-                ", idProducto=" + idProducto +
-                ", cantidad=" + cantidad +
-                ", precioUnitario=" + precioUnitario +
-                ", subtotal=" + subtotal +
-                '}';
+        if (precioUnitario != null && cantidad > 0) {
+            this.subtotal = precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+        } else {
+            this.subtotal = BigDecimal.ZERO;
+        }
     }
 }

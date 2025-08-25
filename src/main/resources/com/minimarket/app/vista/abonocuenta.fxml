@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.controlador.AbonoCuentaController"
+            prefWidth="800" prefHeight="600">
+
+    <!-- Título principal -->
+    <top>
+        <VBox alignment="CENTER">
+            <padding>
+                <Insets top="15" bottom="10"/>
+            </padding>
+            <Label text="Gestión de Abonos a Cuenta"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+        </VBox>
+    </top>
+
+    <!-- Contenido principal -->
+    <center>
+        <VBox spacing="15">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Formulario -->
+            <GridPane hgap="10" vgap="10">
+                <Label text="ID Cuenta:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtIdCuenta" promptText="Ej: 1" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Monto:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtMonto" promptText="Ej: 10000" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Fecha:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <DatePicker fx:id="dpFecha" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Descripción:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtDescripcion" promptText="Ej: Abono parcial" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <!-- Botones -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button text="Agregar" onAction="#onAgregar"/>
+                <Button text="Actualizar" onAction="#onActualizar"/>
+                <Button text="Eliminar" onAction="#onEliminar"/>
+                <Button text="Limpiar" onAction="#onLimpiar"/>
+            </HBox>
+
+            <!-- Tabla de resultados -->
+            <TableView fx:id="tablaAbonos" prefHeight="300">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+                    <TableColumn fx:id="colIdCuenta" text="ID Cuenta" prefWidth="100"/>
+                    <TableColumn fx:id="colMonto" text="Monto" prefWidth="100"/>
+                    <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
+                    <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="250"/>
+                </columns>
+            </TableView>
+
+        </VBox>
+    </center>
+</BorderPane>

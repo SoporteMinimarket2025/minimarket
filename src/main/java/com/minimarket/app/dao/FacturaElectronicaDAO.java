@@ -15,7 +15,7 @@ public class FacturaElectronicaDAO {
     // Obtener todas las facturas
     public List<FacturaElectronica> obtenerTodas() throws SQLException {
         List<FacturaElectronica> facturas = new ArrayList<>();
-        String sql = "SELECT * FROM facturas_electronicas";
+        String sql = "SELECT * FROM factura_electronica";
 
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -32,7 +32,7 @@ public class FacturaElectronicaDAO {
 
     // Buscar por ID
     public FacturaElectronica obtenerPorId(int id) throws SQLException {
-        String sql = "SELECT * FROM facturas_electronicas WHERE idFacturaElectronica = ?";
+        String sql = "SELECT * FROM facturas_electronica WHERE idFacturaElectronica = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
@@ -50,7 +50,7 @@ public class FacturaElectronicaDAO {
 
     // Insertar nueva factura
     public boolean agregar(FacturaElectronica factura) throws SQLException {
-        String sql = "INSERT INTO facturas_electronicas (idFactura, codigoAutorizacion) VALUES (?, ?)";
+        String sql = "INSERT INTO factura_electronica (idFactura, codigoAutorizacion) VALUES (?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, factura.getIdFactura());
             stmt.setString(2, factura.getCodigoAutorizacion());
@@ -60,7 +60,7 @@ public class FacturaElectronicaDAO {
 
     // Actualizar factura existente
     public boolean actualizar(FacturaElectronica factura) throws SQLException {
-        String sql = "UPDATE facturas_electronicas SET idFactura=?, codigoAutorizacion=? WHERE idFacturaElectronica=?";
+        String sql = "UPDATE factura_electronica SET idFactura=?, codigoAutorizacion=? WHERE idFacturaElectronica=?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, factura.getIdFactura());
             stmt.setString(2, factura.getCodigoAutorizacion());
@@ -71,7 +71,7 @@ public class FacturaElectronicaDAO {
 
     // Eliminar factura
     public boolean eliminar(int id) throws SQLException {
-        String sql = "DELETE FROM facturas_electronicas WHERE idFacturaElectronica=?";
+        String sql = "DELETE FROM factura_electronica WHERE idFacturaElectronica=?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
             return stmt.executeUpdate() > 0;

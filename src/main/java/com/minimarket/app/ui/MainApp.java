@@ -10,7 +10,7 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Parent root = FXMLLoader.load(getClass().getResource("/com/minimarket/app/vista/LoginView.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/com/minimarket/app/vista/loginview.fxml"));
         primaryStage.setTitle("Iniciar Sesión - Minimarket");
         primaryStage.setScene(new Scene(root));
         primaryStage.show();

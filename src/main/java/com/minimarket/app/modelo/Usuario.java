@@ -62,4 +62,17 @@ public class Usuario {
 
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
+
+    // 👇 Nuevos métodos útiles
+    public String getNombreCompleto() {
+        return nombre + " " + apellido;
+    }
+
+    public String getRolLegible() {
+        return rol != null ? rol.getNombre() : "";
+    }
+
+    public String getTipoIdentificacionLegible() {
+        return tipoIdentificacion != null ? tipoIdentificacion.getDescripcion() : "";
+    }
 }

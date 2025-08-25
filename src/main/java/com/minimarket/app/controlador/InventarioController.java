@@ -15,7 +15,6 @@ public class InventarioController {
         this.inventarioDAO = new InventarioDAO();
     }
 
-    // Métodos básicos
     public List<Inventario> obtenerTodosLosProductos() {
         return inventarioDAO.obtenerTodosLosProductos();
     }
@@ -34,7 +33,6 @@ public class InventarioController {
         producto.setProveedor(proveedor);
         producto.setFechaIngreso(LocalDateTime.now());
         producto.setFechaVencimiento(fechaVencimiento);
-
         return inventarioDAO.insertarProducto(producto);
     }
 
@@ -49,7 +47,6 @@ public class InventarioController {
         producto.setPrecio(precio);
         producto.setProveedor(proveedor);
         producto.setFechaVencimiento(fechaVencimiento);
-
         return inventarioDAO.actualizarProducto(producto);
     }
 
@@ -57,14 +54,12 @@ public class InventarioController {
         return inventarioDAO.eliminarProducto(idProducto);
     }
 
-    // Métodos avanzados
     public List<Inventario> obtenerProductosProximosAVencer(int dias) {
         return inventarioDAO.obtenerProductosProximosAVencer(dias);
     }
 
     public List<Inventario> obtenerProductosVencidos() {
-        List<Inventario> todos = inventarioDAO.obtenerTodosLosProductos();
-        return todos.stream()
+        return inventarioDAO.obtenerTodosLosProductos().stream()
                 .filter(Inventario::estaVencido)
                 .toList();
     }

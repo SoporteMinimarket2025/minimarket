@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml" xmlns="http://javafx.com/javafx/8.0.171"
+            fx:controller="com.minimarket.app.vista.DevolucionesVistaController"
+            prefWidth="850" prefHeight="600">
+
+    <VBox spacing="10" AnchorPane.topAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10" AnchorPane.bottomAnchor="10">
+        <Label text="Gestión de Devoluciones" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+
+        <GridPane hgap="10" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="30"/>
+                <ColumnConstraints percentWidth="70"/>
+            </columnConstraints>
+
+            <Label text="ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtId" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="ID Venta:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtVentaId" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="ID Producto:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtProductoId" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Cantidad:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtCantidad" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Motivo:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtMotivo" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Estado:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="comboEstado" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+            <Label text="Monto Reembolso:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtMonto" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+            <Label text="Comentarios:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <TextArea fx:id="txtComentarios" GridPane.rowIndex="7" GridPane.columnIndex="1" prefRowCount="2"/>
+        </GridPane>
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button text="Registrar" onAction="#onRegistrar"/>
+            <Button text="Actualizar" onAction="#onActualizar"/>
+            <Button text="Eliminar" onAction="#onEliminar"/>
+            <Button text="Buscar por ID" onAction="#onBuscarPorID"/>
+            <Button text="Procesar Devolución" onAction="#onProcesarDevolucion"/>
+            <Button text="Limpiar" onAction="#onLimpiar"/>
+        </HBox>
+
+        <TableView fx:id="tablaDevoluciones" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                <TableColumn fx:id="colVentaId" text="Venta ID" prefWidth="75"/>
+                <TableColumn fx:id="colProductoId" text="Producto ID" prefWidth="75"/>
+                <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="75"/>
+                <TableColumn fx:id="colMotivo" text="Motivo" prefWidth="150"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="100"/>
+                <TableColumn fx:id="colMonto" text="Reembolso" prefWidth="100"/>
+                <TableColumn fx:id="colFecha" text="Fecha Devolución" prefWidth="130"/>
+            </columns>
+        </TableView>
+    </VBox>
+</AnchorPane>

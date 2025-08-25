@@ -32,9 +32,6 @@ public class Categoria {
 
     @Override
     public String toString() {
-        return "Categoria{" +
-                "id=" + id +
-                ", nombre='" + nombre + '\'' +
-                '}';
+        return nombre; // Mostrar solo el nombre para listas desplegables o comboBox
     }
 }

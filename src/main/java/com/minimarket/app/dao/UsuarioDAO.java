@@ -9,8 +9,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class
-UsuarioDAO {
+public class UsuarioDAO {
 
     public boolean insertarUsuario(Usuario usuario) {
         String sql = "INSERT INTO usuarios(tipo_identificacion, identificacion, nombre, apellido, fecha_nacimiento, username, password, rol, correo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -28,8 +27,7 @@ UsuarioDAO {
             stmt.setString(8, usuario.getRol().name());
             stmt.setString(9, usuario.getCorreo());
 
-            int filasInsertadas = stmt.executeUpdate();
-            return filasInsertadas > 0;
+            return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -47,18 +45,27 @@ UsuarioDAO {
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
-                Usuario usuario = new Usuario();
-                usuario.setId(rs.getInt("id"));
-                usuario.setTipoIdentificacion(TipoIdentificacion.valueOf(rs.getString("tipo_identificacion").toUpperCase()));
-                usuario.setIdentificacion(rs.getString("identificacion"));
-                usuario.setNombre(rs.getString("nombre"));
-                usuario.setApellido(rs.getString("apellido"));
-                usuario.setFechaNacimiento(rs.getDate("fecha_nacimiento").toLocalDate());
-                usuario.setUsername(rs.getString("username"));
-                usuario.setPassword(rs.getString("password"));
-                usuario.setRol(Rol.valueOf(rs.getString("rol").toUpperCase()));
-                usuario.setCorreo(rs.getString("correo"));
-                return usuario;
+                return mapearUsuario(rs);
+            }
+
+        } catch (SQLException | IllegalArgumentException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    public Usuario buscarPorIdentificacion(String identificacion) {
+        String sql = "SELECT * FROM usuarios WHERE identificacion = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, identificacion);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return mapearUsuario(rs);
             }
 
         } catch (SQLException | IllegalArgumentException e) {
@@ -77,8 +84,7 @@ UsuarioDAO {
             stmt.setString(1, nuevaPassword);
             stmt.setInt(2, idUsuario);
 
-            int filasAfectadas = stmt.executeUpdate();
-            return filasAfectadas > 0;
+            return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -95,18 +101,7 @@ UsuarioDAO {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
-                Usuario usuario = new Usuario();
-                usuario.setId(rs.getInt("id"));
-                usuario.setTipoIdentificacion(TipoIdentificacion.valueOf(rs.getString("tipo_identificacion").toUpperCase()));
-                usuario.setIdentificacion(rs.getString("identificacion"));
-                usuario.setNombre(rs.getString("nombre"));
-                usuario.setApellido(rs.getString("apellido"));
-                usuario.setFechaNacimiento(rs.getDate("fecha_nacimiento").toLocalDate());
-                usuario.setUsername(rs.getString("username"));
-                usuario.setPassword(rs.getString("password"));
-                usuario.setRol(Rol.valueOf(rs.getString("rol").toUpperCase()));
-                usuario.setCorreo(rs.getString("correo"));
-                lista.add(usuario);
+                lista.add(mapearUsuario(rs));
             }
 
         } catch (SQLException | IllegalArgumentException e) {
@@ -123,12 +118,26 @@ UsuarioDAO {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
-            int filas = stmt.executeUpdate();
-            return filas > 0;
+            return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
+    }
+
+    private Usuario mapearUsuario(ResultSet rs) throws SQLException {
+        Usuario usuario = new Usuario();
+        usuario.setId(rs.getInt("id"));
+        usuario.setTipoIdentificacion(TipoIdentificacion.valueOf(rs.getString("tipo_identificacion").toUpperCase()));
+        usuario.setIdentificacion(rs.getString("identificacion"));
+        usuario.setNombre(rs.getString("nombre"));
+        usuario.setApellido(rs.getString("apellido"));
+        usuario.setFechaNacimiento(rs.getDate("fecha_nacimiento").toLocalDate());
+        usuario.setUsername(rs.getString("username"));
+        usuario.setPassword(rs.getString("password"));
+        usuario.setRol(Rol.valueOf(rs.getString("rol").toUpperCase()));
+        usuario.setCorreo(rs.getString("correo"));
+        return usuario;
     }
 }

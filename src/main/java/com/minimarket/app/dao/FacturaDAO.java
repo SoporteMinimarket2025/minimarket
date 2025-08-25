@@ -1,100 +1,105 @@
 package com.minimarket.app.dao;
 
+import com.minimarket.app.config.ConexionDB;
+import com.minimarket.app.modelo.Cliente;
 import com.minimarket.app.modelo.Factura;
+import com.minimarket.app.modelo.TipoFactura;
+import com.minimarket.app.modelo.TipoIdentificacion;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class FacturaDAO {
-    private Connection connection;
 
-    // Constructor que recibe la conexión a la base de datos
-    public FacturaDAO(Connection connection) {
-        this.connection = connection;
-    }
+    public List<Factura> obtenerTodas() throws SQLException {
+        List<Factura> lista = new ArrayList<>();
 
-    // Método para obtener todas las facturas
-    public List<Factura> obtenerTodas() {
-        List<Factura> facturas = new ArrayList<>();
-        String sql = "SELECT * FROM facturas";  // Asegúrate de que este sea el nombre correcto de la tabla
+        String sql = "SELECT f.*, c.id AS cliente_id, c.nombre, c.apellido, c.tipo_identificacion, " +
+                "c.identificacion, c.telefono, c.email, c.fecha_registro, c.activo " +
+                "FROM factura f " +
+                "JOIN clientes c ON f.id_cliente = c.id";
 
-        try (Statement stmt = connection.createStatement();
+        try (Connection conn = ConexionDB.obtenerConexion();
+             Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
-                int idFactura = rs.getInt("idFactura");
-                Date fecha = rs.getDate("fecha");
-                double total = rs.getDouble("total");
-
-                Factura factura = new Factura(idFactura, fecha, total);
-                facturas.add(factura);
+                Factura f = construirFacturaDesdeResultSet(rs);
+                lista.add(f);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();  // Manejo de errores, puede ser más avanzado según sea necesario
         }
-        return facturas;
+
+        return lista;
     }
 
-    // Método para obtener una factura por su ID
-    public Factura obtenerPorId(int idFactura) {
-        Factura factura = null;
-        String sql = "SELECT * FROM facturas WHERE idFactura = ?";
+    public boolean guardar(Factura f) throws SQLException {
+        String sql = "INSERT INTO factura (fecha, total, tipo, id_cliente) VALUES (?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setDate(1, f.getFecha());
+            stmt.setDouble(2, f.getTotal());
+            stmt.setString(3, f.getTipo().name());
+            stmt.setInt(4, f.getIdCliente());
+
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public boolean eliminar(int idFactura) throws SQLException {
+        String sql = "DELETE FROM factura WHERE id_factura = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, idFactura);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    Date fecha = rs.getDate("fecha");
-                    double total = rs.getDouble("total");
-                    factura = new Factura(idFactura, fecha, total);
-                }
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public Factura buscarPorId(int idFactura) throws SQLException {
+        String sql = "SELECT f.*, c.id AS cliente_id, c.nombre, c.apellido, c.tipo_identificacion, " +
+                "c.identificacion, c.telefono, c.email, c.fecha_registro, c.activo " +
+                "FROM factura f " +
+                "JOIN clientes c ON f.id_cliente = c.id " +
+                "WHERE f.id_factura = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idFactura);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return construirFacturaDesdeResultSet(rs);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();  // Manejo de errores
         }
-        return factura;
+
+        return null;
     }
 
-    // Método para agregar una nueva factura
-    public boolean agregarFactura(Factura factura) {
-        String sql = "INSERT INTO facturas (fecha, total) VALUES (?, ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setDate(1, new java.sql.Date(factura.getFecha().getTime())); // Convertir a java.sql.Date
-            stmt.setDouble(2, factura.getTotal());
-            int filasAfectadas = stmt.executeUpdate();
-            return filasAfectadas > 0; // Si filasAfectadas es mayor que 0, la inserción fue exitosa
-        } catch (SQLException e) {
-            e.printStackTrace();  // Manejo de errores
-        }
-        return false;
-    }
+    private Factura construirFacturaDesdeResultSet(ResultSet rs) throws SQLException {
+        Factura f = new Factura();
+        f.setIdFactura(rs.getInt("id_factura"));
+        f.setFecha(rs.getDate("fecha"));
+        f.setTotal(rs.getDouble("total"));
+        f.setTipo(TipoFactura.valueOf(rs.getString("tipo")));
+        f.setIdCliente(rs.getInt("id_cliente"));
 
-    // Método para actualizar una factura
-    public boolean actualizarFactura(Factura factura) {
-        String sql = "UPDATE facturas SET fecha = ?, total = ? WHERE idFactura = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setDate(1, new java.sql.Date(factura.getFecha().getTime())); // Convertir a java.sql.Date
-            stmt.setDouble(2, factura.getTotal());
-            stmt.setInt(3, factura.getIdFactura());
-            int filasAfectadas = stmt.executeUpdate();
-            return filasAfectadas > 0; // Si filasAfectadas es mayor que 0, la actualización fue exitosa
-        } catch (SQLException e) {
-            e.printStackTrace();  // Manejo de errores
-        }
-        return false;
-    }
+        Cliente cliente = new Cliente();
+        cliente.setId(rs.getInt("cliente_id"));
+        cliente.setNombre(rs.getString("nombre"));
+        cliente.setApellido(rs.getString("apellido"));
+        cliente.setTipoIdentificacion(TipoIdentificacion.valueOf(rs.getString("tipo_identificacion"))); // ✅ Enum
+        cliente.setIdentificacion(rs.getString("identificacion"));
+        cliente.setTelefono(rs.getString("telefono"));
+        cliente.setEmail(rs.getString("email"));
+        cliente.setFechaRegistro(rs.getDate("fecha_registro").toLocalDate());
+        cliente.setActivo(rs.getBoolean("activo"));
 
-    // Método para eliminar una factura
-    public boolean eliminarFactura(int idFactura) {
-        String sql = "DELETE FROM facturas WHERE idFactura = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, idFactura);
-            int filasAfectadas = stmt.executeUpdate();
-            return filasAfectadas > 0; // Si filasAfectadas es mayor que 0, la eliminación fue exitosa
-        } catch (SQLException e) {
-            e.printStackTrace();  // Manejo de errores
-        }
-        return false;
+        f.setCliente(cliente);
+        return f;
     }
 }

@@ -2,17 +2,16 @@ package com.minimarket.app.dao;
 
 import com.minimarket.app.config.ConexionDB;
 import com.minimarket.app.modelo.Inventario;
+import com.minimarket.app.util.MapperUtil;
 
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class InventarioDAO {
 
-    // Métodos mejorados con manejo de transacciones
     public List<Inventario> obtenerTodosLosProductos() {
         List<Inventario> inventarioList = new ArrayList<>();
         String sql = "SELECT * FROM inventario ORDER BY nombre";
@@ -22,7 +21,7 @@ public class InventarioDAO {
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-                inventarioList.add(mapearProducto(rs));
+                inventarioList.add(MapperUtil.mapInventario(rs));
             }
         } catch (SQLException e) {
             System.err.println("Error al obtener productos: " + e.getMessage());
@@ -39,7 +38,7 @@ public class InventarioDAO {
             stmt.setInt(1, idProducto);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return mapearProducto(rs);
+                    return MapperUtil.mapInventario(rs);
                 }
             }
         } catch (SQLException e) {
@@ -160,25 +159,12 @@ public class InventarioDAO {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    productos.add(mapearProducto(rs));
+                    productos.add(MapperUtil.mapInventario(rs));
                 }
             }
         } catch (SQLException e) {
             System.err.println("Error al obtener productos próximos a vencer: " + e.getMessage());
         }
         return productos;
-    }
-
-    private Inventario mapearProducto(ResultSet rs) throws SQLException {
-        return new Inventario(
-                rs.getInt("idProducto"),
-                rs.getString("nombre"),
-                rs.getString("descripcion"),
-                rs.getInt("cantidad"),
-                rs.getBigDecimal("precio"),
-                rs.getString("proveedor"),
-                rs.getTimestamp("fechaIngreso").toLocalDateTime(),
-                rs.getDate("fechaVencimiento") != null ? rs.getDate("fechaVencimiento").toLocalDate() : null
-        );
     }
 }

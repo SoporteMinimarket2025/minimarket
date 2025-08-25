@@ -1,24 +1,24 @@
 package com.minimarket.app.modelo;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class Cuenta {
+
     private int idCuenta;
-    private String nombreTitular;
+    private int clienteId;
     private BigDecimal saldo;
+    private boolean permitidoCredito;
+    private LocalDateTime fechaActualizacion;
 
-    // Constructor vacío
+    // Constructor por defecto con valores iniciales
     public Cuenta() {
+        this.saldo = BigDecimal.ZERO;
+        this.permitidoCredito = true;
+        this.fechaActualizacion = LocalDateTime.now();
     }
 
-    // Constructor con parámetros
-    public Cuenta(int idCuenta, String nombreTitular, BigDecimal saldo) {
-        this.idCuenta = idCuenta;
-        this.nombreTitular = nombreTitular;
-        this.saldo = saldo;
-    }
-
-    // Getters y Setters
+    // Getters y setters
     public int getIdCuenta() {
         return idCuenta;
     }
@@ -27,12 +27,12 @@ public class Cuenta {
         this.idCuenta = idCuenta;
     }
 
-    public String getNombreTitular() {
-        return nombreTitular;
+    public int getClienteId() {
+        return clienteId;
     }
 
-    public void setNombreTitular(String nombreTitular) {
-        this.nombreTitular = nombreTitular;
+    public void setClienteId(int clienteId) {
+        this.clienteId = clienteId;
     }
 
     public BigDecimal getSaldo() {
@@ -43,20 +43,30 @@ public class Cuenta {
         this.saldo = saldo;
     }
 
-    // Método para actualizar saldo después de un abono
-    public void abonar(BigDecimal monto) {
-        if (monto.compareTo(BigDecimal.ZERO) > 0) {
-            this.saldo = this.saldo.add(monto);
-        }
+    public boolean isPermitidoCredito() {
+        return permitidoCredito;
     }
 
-    // Método para mostrar información
+    public void setPermitidoCredito(boolean permitidoCredito) {
+        this.permitidoCredito = permitidoCredito;
+    }
+
+    public LocalDateTime getFechaActualizacion() {
+        return fechaActualizacion;
+    }
+
+    public void setFechaActualizacion(LocalDateTime fechaActualizacion) {
+        this.fechaActualizacion = fechaActualizacion;
+    }
+
     @Override
     public String toString() {
         return "Cuenta{" +
                 "idCuenta=" + idCuenta +
-                ", nombreTitular='" + nombreTitular + '\'' +
+                ", clienteId=" + clienteId +
                 ", saldo=" + saldo +
+                ", permitidoCredito=" + permitidoCredito +
+                ", fechaActualizacion=" + fechaActualizacion +
                 '}';
     }
 }

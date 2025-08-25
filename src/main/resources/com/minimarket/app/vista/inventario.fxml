@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.vista.InventarioVistaController"
+            prefWidth="800" prefHeight="600">
+
+    <VBox spacing="15" AnchorPane.topAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10" AnchorPane.bottomAnchor="10">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+
+        <Label text="Gestión de Inventario" style="-fx-font-size: 24px; -fx-font-weight: bold;" />
+
+        <GridPane hgap="10" vgap="10">
+            <Label text="Nombre:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Cantidad:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtCantidad" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Descripción:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtDescripcion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Precio:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPrecio" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Proveedor:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtProveedor" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Vencimiento:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <DatePicker fx:id="dateVencimiento" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <HBox spacing="10">
+            <Button fx:id="btnAgregar" text="Agregar" onAction="#onAgregar"/>
+            <Button fx:id="btnActualizar" text="Actualizar" onAction="#onActualizar"/>
+            <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminar"/>
+            <Button fx:id="btnLimpiar" text="Limpiar" onAction="#onLimpiar"/>
+        </HBox>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Buscar nombre:"/>
+            <TextField fx:id="txtBuscarNombre" onKeyReleased="#onFiltrar"/>
+            <CheckBox fx:id="checkVencidos" text="Vencidos" onAction="#onFiltrar"/>
+            <CheckBox fx:id="checkPorVencer" text="Por vencer (7 días)" onAction="#onFiltrar"/>
+        </HBox>
+
+        <Label fx:id="lblAdvertenciaVencimiento" text="¡Advertencia de vencimiento!" style="-fx-text-fill: red;" visible="false"/>
+
+        <TableView fx:id="tablaInventario" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+                <TableColumn fx:id="colNombre" text="Nombre" prefWidth="150"/>
+                <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="150"/>
+                <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="100"/>
+                <TableColumn fx:id="colPrecio" text="Precio" prefWidth="100"/>
+                <TableColumn fx:id="colProveedor" text="Proveedor" prefWidth="150"/>
+                <TableColumn fx:id="colIngreso" text="Ingreso" prefWidth="150"/>
+                <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="150"/>
+            </columns>
+        </TableView>
+
+    </VBox>
+</AnchorPane>

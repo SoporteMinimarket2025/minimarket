@@ -2,6 +2,7 @@ package com.minimarket.app.controlador;
 
 import com.minimarket.app.dao.LoginDAO;
 import com.minimarket.app.modelo.Usuario;
+import com.minimarket.app.util.Sesion;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -40,6 +41,9 @@ public class LoginController {
         Usuario usuario = loginDAO.validarLogin(username, password);
 
         if (usuario != null) {
+            // ✅ Guardar usuario en la sesión
+            Sesion.setUsuarioActual(usuario);
+
             lblMensaje.setTextFill(Color.GREEN);
             lblMensaje.setText("✅ Bienvenido, " + usuario.getNombre() + " (" + usuario.getRol() + ")");
 
@@ -51,13 +55,13 @@ public class LoginController {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(vista));
                 Parent root = loader.load();
 
-                Stage stage = new Stage();
-                stage.setTitle("Menú Principal - " + usuario.getRol().name());
-                stage.setScene(new Scene(root));
-                stage.setResizable(false);
-                stage.show();
+                Stage menuStage = new Stage();
+                menuStage.setTitle("Menú Principal - " + usuario.getRol().name());
+                menuStage.setScene(new Scene(root));
+                menuStage.setResizable(false);
+                menuStage.show();
 
-                // Cierra la ventana de login
+                // ✅ Cerrar ventana de login después de abrir el menú
                 Stage loginStage = (Stage) txtUsername.getScene().getWindow();
                 loginStage.close();
 
@@ -92,4 +96,3 @@ public class LoginController {
         }
     }
 }
-

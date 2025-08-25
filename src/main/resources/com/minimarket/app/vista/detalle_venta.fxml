@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.vista.DetalleVentaVistaController"
+            prefWidth="800" prefHeight="500">
+
+    <VBox spacing="10" layoutX="30" layoutY="20">
+        <Label text="Detalle de Venta"/>
+
+        <HBox spacing="10">
+            <TextField fx:id="txtIdVenta" promptText="ID Venta"/>
+            <TextField fx:id="txtIdProducto" promptText="ID Producto"/>
+            <TextField fx:id="txtCantidad" promptText="Cantidad"/>
+            <TextField fx:id="txtPrecioUnitario" promptText="Precio Unitario"/>
+            <Button text="Agregar" onAction="#agregarDetalle"/>
+        </HBox>
+
+        <TableView fx:id="tablaDetalles" prefHeight="350">
+            <columns>
+                <TableColumn fx:id="colIdDetalle" text="ID Detalle"/>
+                <TableColumn fx:id="colIdVenta" text="ID Venta"/>
+                <TableColumn fx:id="colIdProducto" text="ID Producto"/>
+                <TableColumn fx:id="colCantidad" text="Cantidad"/>
+                <TableColumn fx:id="colPrecioUnitario" text="Precio Unitario"/>
+                <TableColumn fx:id="colSubtotal" text="Subtotal"/>
+            </columns>
+        </TableView>
+
+        <Button text="Eliminar seleccionado" onAction="#eliminarDetalle"/>
+    </VBox>
+</AnchorPane>

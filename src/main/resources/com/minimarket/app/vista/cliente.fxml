@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.vista.ClienteVistaController"
+            prefWidth="800.0" prefHeight="600.0">
+
+    <VBox spacing="10">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+
+        <Label text="Gestión de Clientes" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+        <GridPane hgap="10" vgap="10">
+            <Label text="Nombre:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Apellido:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtApellido" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Tipo Identificación:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbTipoIdentificacion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Identificación:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtIdentificacion" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Teléfono:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtTelefono" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Email:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtEmail" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+            <Label text="Fecha Registro:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <DatePicker fx:id="dpFechaRegistro" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+            <Label text="Activo:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <CheckBox fx:id="chkActivo" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <HBox spacing="10">
+            <Button text="Guardar" onAction="#guardarCliente"/>
+            <Button text="Actualizar" onAction="#actualizarCliente"/>
+            <Button text="Eliminar" onAction="#eliminarCliente"/>
+            <Button text="Limpiar" onAction="#limpiarFormulario"/>
+        </HBox>
+
+        <TextField fx:id="txtBuscar" promptText="Buscar por identificación o nombre"/>
+        <Button text="Buscar" onAction="#buscarCliente"/>
+
+        <TableView fx:id="tblClientes" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colId" text="ID"/>
+                <TableColumn fx:id="colNombre" text="Nombre"/>
+                <TableColumn fx:id="colApellido" text="Apellido"/>
+                <TableColumn fx:id="colTipoIdentificacion" text="Tipo ID"/>
+                <TableColumn fx:id="colIdentificacion" text="Identificación"/>
+                <TableColumn fx:id="colTelefono" text="Teléfono"/>
+                <TableColumn fx:id="colEmail" text="Email"/>
+            </columns>
+        </TableView>
+
+        <Label fx:id="lblMensaje" style="-fx-font-weight: bold;"/>
+    </VBox>
+</AnchorPane>

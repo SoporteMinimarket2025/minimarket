@@ -91,7 +91,7 @@ public class ResetearContrasenaController {
     @FXML
     private void irAlLogin() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/minimarket/app/vista/LoginView.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/minimarket/app/vista/loginview.fxml"));
             Parent root = loader.load();
 
             Stage loginStage = new Stage();

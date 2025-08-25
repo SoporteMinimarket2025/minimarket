@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.minimarket.app.vista.CuentaVistaController"
+      spacing="10">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Consulta de Cuenta por Identificación"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+    <HBox spacing="10">
+        <Label text="Identificación del cliente:"/>
+        <TextField fx:id="txtIdentificacion" promptText="Ingrese cédula o NIT" />
+        <Button text="Buscar" onAction="#onBuscarCuenta" />
+    </HBox>
+
+    <HBox spacing="10">
+        <Label text="Tipo de Movimiento:"/>
+        <ComboBox fx:id="cbxTipoMovimiento" promptText="Seleccione una opción"/>
+    </HBox>
+
+    <TableView fx:id="tblMovimientos" prefHeight="200">
+        <columns>
+            <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
+            <TableColumn fx:id="colMonto" text="Monto" prefWidth="100"/>
+            <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
+        </columns>
+    </TableView>
+
+    <Label fx:id="lblResultado"
+           text="Resultado aparecerá aquí."
+           style="-fx-font-size: 14px;" />
+
+</VBox>

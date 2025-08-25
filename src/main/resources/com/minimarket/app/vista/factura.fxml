@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.minimarket.app.vista.FacturaVistaController" spacing="10">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <!-- Filtros -->
+    <HBox spacing="10">
+        <TextField fx:id="txtBuscarPorId" promptText="Buscar por ID"/>
+        <Button text="Buscar" onAction="#onBuscarPorId"/>
+        <Button text="Mostrar Todo" onAction="#onMostrarTodo"/>
+    </HBox>
+
+    <HBox spacing="10">
+        <ComboBox fx:id="cmbTipoFactura" promptText="Tipo Factura"/>
+        <DatePicker fx:id="dpDesde" promptText="Desde"/>
+        <DatePicker fx:id="dpHasta" promptText="Hasta"/>
+        <Button text="Filtrar" onAction="#onFiltrarFacturas"/>
+    </HBox>
+
+    <!-- Formulario oculto -->
+    <VBox fx:id="formularioRegistro" spacing="10" visible="false" managed="false">
+        <DatePicker fx:id="dpFecha" promptText="Fecha"/>
+        <TextField fx:id="txtTotal" promptText="Total"/>
+        <ComboBox fx:id="cmbTipoNuevaFactura" promptText="Tipo"/>
+        <ComboBox fx:id="cmbClientes" promptText="Cliente"/>
+        <Button text="Guardar" onAction="#onGuardarFactura"/>
+    </VBox>
+
+    <!-- Tabla -->
+    <TableView fx:id="tablaFacturas" prefHeight="400">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+            <TableColumn fx:id="colNombreCliente" text="Cliente" prefWidth="150"/>
+            <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
+            <TableColumn fx:id="colTotal" text="Total" prefWidth="100"/>
+            <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
+        </columns>
+    </TableView>
+
+    <!-- Botón WhatsApp -->
+    <Button text="Enviar WhatsApp" onAction="#onEnviarWhatsApp"/>
+
+    <!-- Campo oculto -->
+    <TextField fx:id="txtOculto" visible="false" managed="false"/>
+</VBox>

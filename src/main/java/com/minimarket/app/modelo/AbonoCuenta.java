@@ -10,11 +10,27 @@ public class AbonoCuenta {
     private LocalDate fecha;
     private String descripcion;
 
-    // Constructor(es), getters y setters
     public AbonoCuenta() {
     }
 
-    // Getters y setters para todos los campos
+    // Constructor sin ID (para nuevos registros)
+    public AbonoCuenta(int idCuenta, BigDecimal monto, LocalDate fecha, String descripcion) {
+        this.idCuenta = idCuenta;
+        this.monto = monto;
+        this.fecha = fecha;
+        this.descripcion = descripcion;
+    }
+
+    // Constructor con ID (para actualizar registros)
+    public AbonoCuenta(int id, int idCuenta, BigDecimal monto, LocalDate fecha, String descripcion) {
+        this.id = id;
+        this.idCuenta = idCuenta;
+        this.monto = monto;
+        this.fecha = fecha;
+        this.descripcion = descripcion;
+    }
+
+    // Getters y Setters
     public int getId() {
         return id;
     }

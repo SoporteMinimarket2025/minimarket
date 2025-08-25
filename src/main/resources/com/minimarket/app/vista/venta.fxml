@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.minimarket.app.vista.VentaVistaController">
+
+    <top>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+            <Label text="Registro de Venta" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Cédula Cliente:"/>
+                <TextField fx:id="txtCedulaCliente" promptText="Ingrese cédula cliente"/>
+                <Button text="Buscar" onAction="#buscarClientePorCedula"/>
+                <Label fx:id="lblNombreCliente" text="Cliente: ---"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Cédula Usuario:"/>
+                <TextField fx:id="txtCedulaUsuario" promptText="Ingrese cédula usuario"/>
+                <Button text="Buscar" onAction="#buscarUsuarioPorCedula"/>
+                <Label fx:id="lblNombreUsuario" text="Usuario: ---"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Forma de Pago:"/>
+                <ComboBox fx:id="comboFormaPago" promptText="Seleccione forma de pago" prefWidth="200"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Producto:"/>
+                <ComboBox fx:id="comboProducto" prefWidth="200"/>
+                <Label text="Cantidad:"/>
+                <TextField fx:id="txtCantidad" prefWidth="80"/>
+                <Button text="Agregar Detalle" onAction="#onAgregarDetalle"/>
+            </HBox>
+
+            <TableView fx:id="tablaDetalles" prefHeight="250">
+                <columns>
+                    <TableColumn fx:id="colProducto" text="Producto"/>
+                    <TableColumn fx:id="colCantidad" text="Cantidad"/>
+                    <TableColumn fx:id="colPrecio" text="Precio Unitario"/>
+                    <TableColumn fx:id="colSubtotal" text="Subtotal"/>
+                    <TableColumn fx:id="colAccion" text="Acción"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Label text="Total:"/>
+                <Label fx:id="lblTotal" text="0.00" style="-fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+            <Button text="Registrar Venta" onAction="#onRegistrarVenta"/>
+            <Button text="Limpiar" onAction="#onLimpiarFormulario"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
