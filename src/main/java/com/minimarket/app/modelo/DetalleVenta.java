@@ -11,6 +11,7 @@ public class DetalleVenta {
     private BigDecimal precioUnitario;
     private BigDecimal subtotal;
 
+    // Getters y Setters
     public int getIdDetalle() {
         return idDetalle;
     }
@@ -49,7 +50,6 @@ public class DetalleVenta {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
-        calcularSubtotal(); // recalcula cada vez que cambia la cantidad
     }
 
     public BigDecimal getPrecioUnitario() {
@@ -58,23 +58,21 @@ public class DetalleVenta {
 
     public void setPrecioUnitario(BigDecimal precioUnitario) {
         this.precioUnitario = precioUnitario;
-        calcularSubtotal(); // recalcula cada vez que cambia el precio
     }
 
     public BigDecimal getSubtotal() {
         return subtotal;
     }
 
+    // 🔹 Aquí lo corrijo: lo pongo como public
     public void setSubtotal(BigDecimal subtotal) {
         this.subtotal = subtotal;
     }
 
-    // Ahora es público
+    // Método para calcular subtotal automáticamente
     public void calcularSubtotal() {
-        if (precioUnitario != null && cantidad > 0) {
+        if (precioUnitario != null) {
             this.subtotal = precioUnitario.multiply(BigDecimal.valueOf(cantidad));
-        } else {
-            this.subtotal = BigDecimal.ZERO;
         }
     }
 }

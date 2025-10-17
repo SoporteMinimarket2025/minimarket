@@ -14,6 +14,10 @@ public class Devoluciones {
     private BigDecimal montoReembolso;
     private String comentarios;
 
+    // 🔹 Nuevos campos para mostrar en la vista
+    private Integer factura;         // Número de factura asociado
+    private String cedulaCliente;    // Cédula del cliente asociado
+
     public Devoluciones() {
     }
 
@@ -42,6 +46,10 @@ public class Devoluciones {
     public BigDecimal getMontoReembolso() { return montoReembolso; }
     public String getComentarios() { return comentarios; }
 
+    // 🔹 Getters de los nuevos campos
+    public Integer getFactura() { return factura; }
+    public String getCedulaCliente() { return cedulaCliente; }
+
     // Setters
     public void setId(int id) { this.id = id; }
     public void setVentaId(int ventaId) { this.ventaId = ventaId; }
@@ -52,4 +60,8 @@ public class Devoluciones {
     public void setEstado(String estado) { this.estado = estado; }
     public void setMontoReembolso(BigDecimal montoReembolso) { this.montoReembolso = montoReembolso; }
     public void setComentarios(String comentarios) { this.comentarios = comentarios; }
+
+    // 🔹 Setters de los nuevos campos
+    public void setFactura(Integer factura) { this.factura = factura; }
+    public void setCedulaCliente(String cedulaCliente) { this.cedulaCliente = cedulaCliente; }
 }

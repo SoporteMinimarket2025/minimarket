@@ -1,19 +1,20 @@
 package com.minimarket.app.modelo;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Producto {
     private int id;
     private String nombre;
-    private double precio;
+    private BigDecimal precio; // ✅ CAMBIADO de double a BigDecimal
     private int stock;
     private Categoria categoria;
     private LocalDate fechaVencimiento;
-    private LocalDate fechaEntrada; // ✅ NUEVO campo
+    private LocalDate fechaEntrada;
 
     public Producto() {}
 
-    public Producto(int id, String nombre, double precio, int stock, Categoria categoria,
+    public Producto(int id, String nombre, BigDecimal precio, int stock, Categoria categoria,
                     LocalDate fechaVencimiento, LocalDate fechaEntrada) {
         this.id = id;
         this.nombre = nombre;
@@ -46,11 +47,11 @@ public class Producto {
         this.nombre = nombre;
     }
 
-    public double getPrecio() {
+    public BigDecimal getPrecio() { // ✅ ahora BigDecimal
         return precio;
     }
 
-    public void setPrecio(double precio) {
+    public void setPrecio(BigDecimal precio) {
         this.precio = precio;
     }
 
@@ -100,6 +101,6 @@ public class Producto {
 
     @Override
     public String toString() {
-        return nombre;
+        return nombre + " - $" + (precio != null ? precio.toPlainString() : "0.00");
     }
 }

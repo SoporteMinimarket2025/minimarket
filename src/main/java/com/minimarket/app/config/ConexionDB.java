@@ -10,7 +10,7 @@ public class ConexionDB {
     private static final String URL = "jdbc:mysql://localhost:3306/minimarket?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
     // Cambia según tu configuración
     private static final String USUARIO = "root";  // Cambia según tu configuración
-    private static final String PASSWORD = "0000";  // Cambia según tu configuración
+    private static final String PASSWORD = "root";  // Cambia según tu configuración
 
     /**
      * Método estático para obtener una conexión a la base de datos.

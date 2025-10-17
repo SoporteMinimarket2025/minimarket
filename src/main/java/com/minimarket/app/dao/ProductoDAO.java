@@ -8,6 +8,7 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 
 public class ProductoDAO {
 
@@ -59,7 +60,7 @@ public class ProductoDAO {
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, producto.getNombre());
-            stmt.setDouble(2, producto.getPrecio());
+            stmt.setBigDecimal(2, producto.getPrecio()); // ✅ BigDecimal
             stmt.setInt(3, producto.getStock());
             stmt.setInt(4, producto.getCategoria().getId());
             stmt.setDate(5, producto.getFechaVencimiento() != null ? Date.valueOf(producto.getFechaVencimiento()) : null);
@@ -81,7 +82,7 @@ public class ProductoDAO {
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, producto.getNombre());
-            stmt.setDouble(2, producto.getPrecio());
+            stmt.setBigDecimal(2, producto.getPrecio()); // ✅ BigDecimal
             stmt.setInt(3, producto.getStock());
             stmt.setInt(4, producto.getCategoria().getId());
             stmt.setDate(5, producto.getFechaVencimiento() != null ? Date.valueOf(producto.getFechaVencimiento()) : null);
@@ -173,7 +174,7 @@ public class ProductoDAO {
         return new Producto(
                 rs.getInt("id"),
                 rs.getString("nombre"),
-                rs.getDouble("precio"),
+                rs.getBigDecimal("precio"), // ✅ BigDecimal
                 rs.getInt("stock"),
                 new Categoria(rs.getInt("categoria_id"), ""),
                 rs.getDate("fecha_vencimiento") != null ? rs.getDate("fecha_vencimiento").toLocalDate() : null,

@@ -24,7 +24,9 @@ public class DevolucionesController {
         this.devolucionesDAO = Objects.requireNonNull(devolucionesDAO, "El DAO de devoluciones no puede ser nulo");
     }
 
+    // ==============================
     // Validaciones internas
+    // ==============================
     private void validarId(int id) {
         if (id <= 0) throw new IllegalArgumentException("El ID debe ser un número positivo.");
     }
@@ -49,7 +51,9 @@ public class DevolucionesController {
             throw new IllegalArgumentException("El monto de reembolso debe ser positivo.");
     }
 
+    // ==============================
     // CRUD
+    // ==============================
     public boolean registrarDevolucion(Devoluciones devolucion) {
         validarDevolucion(devolucion);
         try {
@@ -120,15 +124,38 @@ public class DevolucionesController {
         return ESTADOS_VALIDOS;
     }
 
-    // Procesar devolución COMPLETA (incluye stock + crédito)
+    // ==============================
+    // Búsquedas adicionales
+    // ==============================
+    public List<Devoluciones> obtenerDevolucionesPorFactura(int ventaId) {
+        try {
+            return devolucionesDAO.obtenerPorNumeroFactura(ventaId);
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al obtener devoluciones por factura", e);
+        }
+    }
+
+    public List<Devoluciones> obtenerDevolucionesPorCedula(String cedula) {
+        try {
+            return devolucionesDAO.obtenerPorCedulaCliente(cedula);
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al obtener devoluciones por cédula", e);
+        }
+    }
+
+    // ==============================
+    // Procesar devolución COMPLETA (stock + crédito)
+    // ==============================
     public boolean procesarDevolucion(int devolucionId) {
         try {
             Optional<Devoluciones> devolucionOpt = devolucionesDAO.obtenerPorId(devolucionId);
             if (devolucionOpt.isEmpty()) return false;
             Devoluciones devolucion = devolucionOpt.get();
 
+            // 1️⃣ Sumar stock
             productoDAO.sumarStock(devolucion.getProductoId(), devolucion.getCantidad());
 
+            // 2️⃣ Reembolso a cuenta (si la venta fue a crédito)
             Venta venta = ventaDAO.obtenerVentaPorId(devolucion.getVentaId());
             if (venta != null && venta.getFormaPago() == FormaPago.CREDITO && venta.getClienteId() != null) {
                 Cuenta cuenta = cuentaDAO.obtenerCuentaPorClienteId(venta.getClienteId());
@@ -138,7 +165,7 @@ public class DevolucionesController {
 
                     MovimientoCuenta movimiento = new MovimientoCuenta();
                     movimiento.setCuentaId(cuenta.getIdCuenta());
-                    movimiento.setTipo(TipoMovimiento.DEVOLUCION); // ✅ Enum correcto
+                    movimiento.setTipo(TipoMovimiento.DEVOLUCION);
                     movimiento.setMonto(devolucion.getMontoReembolso());
                     movimiento.setFecha(LocalDateTime.now());
                     movimiento.setObservacion("Devolución ID " + devolucion.getId());
@@ -146,6 +173,7 @@ public class DevolucionesController {
                 }
             }
 
+            // 3️⃣ Actualizar estado a COMPLETADA
             devolucion.setEstado("COMPLETADA");
             devolucionesDAO.actualizar(devolucion);
 

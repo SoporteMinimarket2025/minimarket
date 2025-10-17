@@ -41,6 +41,48 @@ public class DevolucionesDAO {
         return Optional.empty();
     }
 
+    // 🔍 Buscar devoluciones por número de factura (venta_id)
+    public List<Devoluciones> obtenerPorNumeroFactura(int ventaId) throws SQLException {
+        List<Devoluciones> devoluciones = new ArrayList<>();
+        String sql = "SELECT * FROM devoluciones WHERE venta_id = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, ventaId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    devoluciones.add(mapearDevolucion(rs));
+                }
+            }
+        }
+        return devoluciones;
+    }
+
+    // 🔍 Buscar devoluciones por cédula del cliente
+    public List<Devoluciones> obtenerPorCedulaCliente(String cedula) throws SQLException {
+        List<Devoluciones> devoluciones = new ArrayList<>();
+        String sql = """
+                SELECT d.* 
+                FROM devoluciones d
+                JOIN ventas v ON d.venta_id = v.id_venta
+                JOIN clientes c ON v.cliente_id = c.id
+                WHERE c.cedula = ?
+                """;
+
+        try (Connection conn = ConexionDB.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, cedula);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    devoluciones.add(mapearDevolucion(rs));
+                }
+            }
+        }
+        return devoluciones;
+    }
+
     public boolean insertar(Devoluciones devolucion) throws SQLException {
         String sql = "INSERT INTO devoluciones (venta_id, producto_id, cantidad, motivo, fecha_devolucion, estado, monto_reembolso, comentarios) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 

@@ -59,9 +59,16 @@
                 </columns>
             </TableView>
 
-            <HBox spacing="10" alignment="CENTER_RIGHT">
+            <!-- Sección de Totales, Efectivo y Cambio -->
+            <HBox spacing="15" alignment="CENTER_RIGHT">
                 <Label text="Total:"/>
                 <Label fx:id="lblTotal" text="0.00" style="-fx-font-weight: bold;"/>
+
+                <Label text="Efectivo recibido:"/>
+                <TextField fx:id="txtEfectivo" promptText="Ingrese efectivo" prefWidth="100"/>
+
+                <Label text="Cambio:"/>
+                <Label fx:id="lblCambio" text="0.00" style="-fx-font-weight: bold; -fx-text-fill: green;"/>
             </HBox>
         </VBox>
     </center>

@@ -79,8 +79,7 @@ public class CuentaDAO {
         return false;
     }
 
-
-    // Crear cuenta
+    // Crear cuenta con conexión externa
     public boolean crearCuenta(Cuenta cuenta, Connection conn) {
         String sql = "INSERT INTO cuenta (cliente_id, saldo, permitido_credito, fecha_actualizacion) VALUES (?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -95,6 +94,15 @@ public class CuentaDAO {
         return false;
     }
 
+    // 🔹 NUEVO método: crear cuenta con conexión propia (el que usa tu FacturaController)
+    public boolean crearCuenta(Cuenta cuenta) {
+        try (Connection conn = ConexionDB.obtenerConexion()) {
+            return crearCuenta(cuenta, conn);
+        } catch (SQLException e) {
+            System.err.println("Error al crear cuenta: " + e.getMessage());
+            return false;
+        }
+    }
 
     // Obtener cuenta por ID de cuenta
     public Cuenta obtenerPorId(int idCuenta) {

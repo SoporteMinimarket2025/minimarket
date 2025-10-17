@@ -11,6 +11,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -79,12 +80,11 @@ public class ProductosVistaController {
         comboCategoria.setItems(categorias);
     }
 
-
     @FXML
     private void agregarProducto() {
         try {
             String nombre = txtNombre.getText();
-            double precio = Double.parseDouble(txtPrecio.getText());
+            BigDecimal precio = new BigDecimal(txtPrecio.getText()); // ✅ BigDecimal
             int stock = Integer.parseInt(txtStock.getText());
             Categoria categoria = comboCategoria.getValue();
             LocalDate vencimiento = dateVencimiento.getValue();
@@ -117,7 +117,7 @@ public class ProductosVistaController {
 
         try {
             productoSeleccionado.setNombre(txtNombre.getText());
-            productoSeleccionado.setPrecio(Double.parseDouble(txtPrecio.getText()));
+            productoSeleccionado.setPrecio(new BigDecimal(txtPrecio.getText())); // ✅ BigDecimal
             productoSeleccionado.setStock(Integer.parseInt(txtStock.getText()));
             productoSeleccionado.setCategoria(comboCategoria.getValue());
             productoSeleccionado.setFechaVencimiento(dateVencimiento.getValue());
@@ -182,7 +182,7 @@ public class ProductosVistaController {
 
     private void cargarFormulario(Producto p) {
         txtNombre.setText(p.getNombre());
-        txtPrecio.setText(String.valueOf(p.getPrecio()));
+        txtPrecio.setText(p.getPrecio() != null ? p.getPrecio().toPlainString() : ""); // ✅ BigDecimal
         txtStock.setText(String.valueOf(p.getStock()));
         comboCategoria.setValue(p.getCategoria());
         dateVencimiento.setValue(p.getFechaVencimiento());
