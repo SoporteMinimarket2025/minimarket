@@ -10,9 +10,17 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Parent root = FXMLLoader.load(getClass().getResource("/com/minimarket/app/vista/loginview.fxml"));
+
+        Parent root = FXMLLoader.load(getClass().getResource(
+                "/com/minimarket/app/vista/loginview.fxml"));
+
+        Scene escena = new Scene(root);
+
         primaryStage.setTitle("Iniciar Sesión - Minimarket");
-        primaryStage.setScene(new Scene(root));
+        primaryStage.setScene(escena);
+
+        primaryStage.setResizable(false); // 🔒 Evita agrandar
+        primaryStage.centerOnScreen();    // 🔥 Se centra como app Android
         primaryStage.show();
     }
 
@@ -20,4 +28,3 @@ public class MainApp extends Application {
         launch(args);
     }
 }
-

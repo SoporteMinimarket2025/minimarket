@@ -1,86 +1,84 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.minimarket.app.vista.VentaVistaController">
+<VBox xmlns="http://javafx.com/javafx/21.0.2"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.minimarket.app.vista.VentaVistaController"
+      spacing="10"
+      alignment="TOP_CENTER">
 
-    <top>
-        <VBox spacing="10">
-            <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
-            <Label text="Registro de Venta" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+    <!-- Título principal centrado -->
+    <Label text="🛍️ Gestión de Ventas"
+           style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #4a4a4a;"
+           alignment="CENTER"
+           maxWidth="Infinity" />
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Cédula Cliente:"/>
-                <TextField fx:id="txtCedulaCliente" promptText="Ingrese cédula cliente"/>
-                <Button text="Buscar" onAction="#buscarClientePorCedula"/>
-                <Label fx:id="lblNombreCliente" text="Cliente: ---"/>
-            </HBox>
+    <!-- Padding general -->
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Cédula Usuario:"/>
-                <TextField fx:id="txtCedulaUsuario" promptText="Ingrese cédula usuario"/>
-                <Button text="Buscar" onAction="#buscarUsuarioPorCedula"/>
-                <Label fx:id="lblNombreUsuario" text="Usuario: ---"/>
-            </HBox>
+    <!-- Cliente -->
+    <HBox spacing="5" alignment="CENTER_LEFT">
+        <Label text="🆔 Cédula Cliente:" />
+        <TextField fx:id="txtCedulaCliente" promptText="Ingrese cédula cliente" prefWidth="150" />
+        <Label fx:id="lblNombreCliente" text="Cliente: ---" style="-fx-font-weight: bold;" />
+    </HBox>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Forma de Pago:"/>
-                <ComboBox fx:id="comboFormaPago" promptText="Seleccione forma de pago" prefWidth="200"/>
-            </HBox>
-        </VBox>
-    </top>
+    <!-- Usuario -->
+    <HBox spacing="5" alignment="CENTER_LEFT">
+        <Label text="🧑‍💼 Cédula Usuario:" />
+        <TextField fx:id="txtCedulaUsuario" promptText="Ingrese cédula usuario" prefWidth="150" />
+        <Label fx:id="lblNombreUsuario" text="Usuario: ---" style="-fx-font-weight: bold;" />
+    </HBox>
 
-    <center>
-        <VBox spacing="10">
-            <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
+    <!-- Forma de Pago -->
+    <HBox spacing="5" alignment="CENTER_LEFT">
+        <Label text="💳 Forma de Pago:" />
+        <ComboBox fx:id="comboFormaPago" prefWidth="180" />
+    </HBox>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Producto:"/>
-                <ComboBox fx:id="comboProducto" prefWidth="200"/>
-                <Label text="Cantidad:"/>
-                <TextField fx:id="txtCantidad" prefWidth="80"/>
-                <Button text="Agregar Detalle" onAction="#onAgregarDetalle"/>
-            </HBox>
+    <!-- Producto y cantidad -->
+    <HBox spacing="5" alignment="CENTER_LEFT">
+        <Label text="📦 Producto:" />
+        <ComboBox fx:id="comboProducto" prefWidth="250" promptText="Seleccione un producto" />
+        <Label text="🔢 Cantidad:" />
+        <TextField fx:id="txtCantidad" promptText="Cantidad" prefWidth="80" />
+        <Button text="➕ Agregar" onAction="#onAgregarDetalle" />
+    </HBox>
 
-            <TableView fx:id="tablaDetalles" prefHeight="250">
-                <columns>
-                    <TableColumn fx:id="colProducto" text="Producto"/>
-                    <TableColumn fx:id="colCantidad" text="Cantidad"/>
-                    <TableColumn fx:id="colPrecio" text="Precio Unitario"/>
-                    <TableColumn fx:id="colSubtotal" text="Subtotal"/>
-                    <TableColumn fx:id="colAccion" text="Acción"/>
-                </columns>
-            </TableView>
+    <!-- Tabla de detalles de la venta -->
+    <TableView fx:id="tablaDetalles" prefHeight="200" prefWidth="700">
+        <columns>
+            <TableColumn fx:id="colProducto" text="Producto" prefWidth="200" />
+            <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="80" />
+            <TableColumn fx:id="colPrecio" text="Precio Unitario" prefWidth="120" />
+            <TableColumn fx:id="colSubtotal" text="Subtotal" prefWidth="120" />
+            <TableColumn fx:id="colAccion" text="Acción" prefWidth="80" />
+        </columns>
+    </TableView>
 
-            <!-- Sección de Totales, Efectivo y Cambio -->
-            <HBox spacing="15" alignment="CENTER_RIGHT">
-                <Label text="Total:"/>
-                <Label fx:id="lblTotal" text="0.00" style="-fx-font-weight: bold;"/>
+    <!-- Total a pagar -->
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Label text="💰 Total:" style="-fx-font-weight: bold;" />
+        <Label fx:id="lblTotal" text="0.00" style="-fx-font-weight: bold; -fx-font-size: 16px;" />
+    </HBox>
 
-                <Label text="Efectivo recibido:"/>
-                <TextField fx:id="txtEfectivo" promptText="Ingrese efectivo" prefWidth="100"/>
+    <!-- Pago en efectivo y cálculo de cambio -->
+    <HBox spacing="5" alignment="CENTER_LEFT">
+        <Label text="💵 Efectivo recibido:" />
+        <TextField fx:id="txtEfectivoRecibido" promptText="Monto recibido" prefWidth="120" />
+        <Button fx:id="btnCalcularCambio" text="🔄 Calcular Cambio" onAction="#onCalcularCambio" />
+        <Label fx:id="lblCambio" text="" style="-fx-font-weight: bold;" />
+    </HBox>
 
-                <Label text="Cambio:"/>
-                <Label fx:id="lblCambio" text="0.00" style="-fx-font-weight: bold; -fx-text-fill: green;"/>
-            </HBox>
-        </VBox>
-    </center>
+    <!-- Botones principales para registrar o limpiar -->
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="btnRegistrarVenta" text="🛒 Registrar Venta" onAction="#onRegistrarVenta" />
+        <Button fx:id="btnLimpiar" text="🧹 Limpiar" onAction="#onLimpiarFormulario" />
+    </HBox>
 
-    <bottom>
-        <HBox spacing="10" alignment="CENTER">
-            <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
-            <Button text="Registrar Venta" onAction="#onRegistrarVenta"/>
-            <Button text="Limpiar" onAction="#onLimpiarFormulario"/>
-        </HBox>
-    </bottom>
-
-</BorderPane>
+</VBox>

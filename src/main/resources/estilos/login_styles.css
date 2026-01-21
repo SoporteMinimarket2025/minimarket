@@ -1,0 +1,56 @@
+/* === ESTILO MATERIAL DESIGN ACTUALIZADO === */
+
+/* TextFields y PasswordFields */
+.text-field, .password-field {
+    -fx-background-color: #ECEFF1;
+    -fx-padding: 10 14;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-font-size: 14px;
+    -fx-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    -fx-text-fill: #263238;
+    -fx-prompt-text-fill: #90A4AE; /* Color placeholder */
+    -fx-cursor: text;
+}
+
+.text-field:focused, .password-field:focused {
+    -fx-background-color: white;
+    -fx-border-color: #0288d1;
+    -fx-border-width: 1.6;
+    -fx-effect: dropshadow(gaussian, rgba(2, 136, 209, 0.4), 4, 0, 0, 2);
+    -fx-transition: border-color 0.3s ease, -fx-effect 0.3s ease;
+}
+
+/* Botón principal */
+.btn-primary {
+    -fx-background-color: #0288D1;
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(2, 136, 209, 0.5), 6, 0, 0, 2);
+    -fx-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    -fx-transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #039BE5;
+}
+
+/* Botón secundario */
+.btn-secondary {
+    -fx-background-color: #CFD8DC;
+    -fx-background-radius: 12;
+    -fx-text-fill: #37474F;
+    -fx-padding: 10 20;
+    -fx-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-transition: background-color 0.3s ease;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #B0BEC5;
+}

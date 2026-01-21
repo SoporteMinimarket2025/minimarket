@@ -1,141 +1,229 @@
 package com.minimarket.app.vista;
 
 import com.minimarket.app.controlador.DevolucionesController;
-import com.minimarket.app.dao.DevolucionesDAO;
 import com.minimarket.app.modelo.Devoluciones;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.collections.FXCollections;
+import com.minimarket.app.util.Sesion;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyEvent;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
 
+/**
+ * Controlador de la vista Devoluciones
+ *
+ * Responsabilidades:
+ * - Manejar eventos de la vista
+ * - Llamar SOLO al Controller (no DAO)
+ * - Cargar tablas y formularios
+ */
 public class DevolucionesVistaController {
 
-    @FXML private TextField txtId;
-    @FXML private TextField txtVentaId;
-    @FXML private TextField txtCantidad;
-    @FXML private TextField txtMotivo;
-    @FXML private ComboBox<String> comboEstado;
-    @FXML private TextField txtMonto;
-    @FXML private TextArea txtComentarios;
+    // =========================
+    // CONTROLLER
+    // =========================
+    private final DevolucionesController controller = new DevolucionesController();
 
-    @FXML private TextField txtBuscarFactura;
-    @FXML private TextField txtBuscarCedula;
+    // =========================
+    // BÚSQUEDA
+    // =========================
+    @FXML private TextField txtIdentificacion;
 
+    // =========================
+    // TABLA PRODUCTOS DE LA VENTA
+    // =========================
+    @FXML private TableView<Devoluciones> tablaProductosVenta;
+    @FXML private TableColumn<Devoluciones, String> colProdVenta;
+    @FXML private TableColumn<Devoluciones, Number> colCantVendida;
+
+    // =========================
+    // TABLA DEVOLUCIONES
+    // =========================
     @FXML private TableView<Devoluciones> tablaDevoluciones;
-    @FXML private TableColumn<Devoluciones, Integer> colVentaId;
-    @FXML private TableColumn<Devoluciones, Integer> colCantidad;
+    @FXML private TableColumn<Devoluciones, Number> colIdDev;
+    @FXML private TableColumn<Devoluciones, String> colCliente;
+    @FXML private TableColumn<Devoluciones, String> colProducto;
+    @FXML private TableColumn<Devoluciones, Number> colCantidad;
     @FXML private TableColumn<Devoluciones, String> colMotivo;
-    @FXML private TableColumn<Devoluciones, String> colEstado;
-    @FXML private TableColumn<Devoluciones, BigDecimal> colMonto;
-    @FXML private TableColumn<Devoluciones, LocalDateTime> colFecha;
+    @FXML private TableColumn<Devoluciones, LocalDate> colFecha;
+    @FXML private TableColumn<Devoluciones, String> colUsuario;
 
-    private ObservableList<Devoluciones> listaDevoluciones;
-    private final DevolucionesController controller = new DevolucionesController(new DevolucionesDAO());
+    // =========================
+    // FORMULARIO
+    // =========================
+    @FXML private TextField txtCliente;
+    @FXML private TextField txtProducto;
+    @FXML private TextField txtCantidad;
+    @FXML private ComboBox<String> cbMotivo;
+    @FXML private TextArea txtObservaciones;
 
+    // =========================
+    // CAMPOS OCULTOS
+    // =========================
+    @FXML private TextField txtIdVenta;
+    @FXML private TextField txtIdDetalle;
+    @FXML private TextField txtIdProducto;
+    @FXML private TextField txtIdFactura;
+    @FXML private TextField txtIdCliente;
+
+    // =========================
+    // INICIALIZACIÓN
+    // =========================
     @FXML
     public void initialize() {
-        comboEstado.setItems(FXCollections.observableArrayList(controller.obtenerEstadosValidos()));
-        listaDevoluciones = FXCollections.observableArrayList(controller.obtenerTodas());
 
-        colVentaId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getVentaId()).asObject());
-        colCantidad.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getCantidad()).asObject());
-        colMotivo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMotivo()));
-        colEstado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEstado()));
-        colMonto.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getMontoReembolso()));
-        colFecha.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getFechaDevolucion()));
+        // Motivos válidos (deben coincidir con ENUM en BD)
+        cbMotivo.getItems().addAll(
+                "defectuoso",
+                "vencido",
+                "cliente insatisfecho",
+                "error en venta",
+                "otros"
+        );
 
-        tablaDevoluciones.setItems(listaDevoluciones);
+        // ---- TABLA PRODUCTOS VENDIDOS ----
+        colProdVenta.setCellValueFactory(c -> c.getValue().nombreProductoProperty());
+        colCantVendida.setCellValueFactory(c -> c.getValue().cantidadProperty());
 
-        // Selección de fila completa
-        tablaDevoluciones.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
-            if (newSel != null) cargarFormulario(newSel);
-        });
+        tablaProductosVenta.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((obs, o, d) -> cargarProductoSeleccionado(d));
+
+        // ---- TABLA DEVOLUCIONES ----
+        colIdDev.setCellValueFactory(c -> c.getValue().idDevolucionProperty());
+        colCliente.setCellValueFactory(c -> c.getValue().nombreClienteProperty());
+        colProducto.setCellValueFactory(c -> c.getValue().nombreProductoProperty());
+        colCantidad.setCellValueFactory(c -> c.getValue().cantidadProperty());
+        colMotivo.setCellValueFactory(c -> c.getValue().motivoProperty());
+        colFecha.setCellValueFactory(c -> c.getValue().fechaDevolucionProperty());
+        colUsuario.setCellValueFactory(c -> c.getValue().nombreUsuarioProperty());
+
+        cargarDevoluciones();
     }
 
-    @FXML public void onRegistrar() { procesarFormulario(() -> controller.registrarDevolucion(construirDevolucionDesdeFormulario()), "registrada"); }
-    @FXML public void onActualizar() { procesarFormulario(() -> controller.actualizarDevolucion(construirDevolucionDesdeFormulario()), "actualizada"); }
-    @FXML public void onEliminar() {
+    // =====================================================
+    // BUSCAR VENTA POR IDENTIFICACIÓN
+    // =====================================================
+    @FXML
+    private void onBuscarIdentificacion(KeyEvent e) {
+
+        String ident = txtIdentificacion.getText().trim();
+
+        if (ident.length() < 6) {
+            tablaProductosVenta.getItems().clear();
+            return;
+        }
+
+        ObservableList<Devoluciones> lista =
+                controller.buscarProductosVentaPorIdentificacion(ident);
+
+        tablaProductosVenta.setItems(lista);
+    }
+
+    // =====================================================
+    // REGISTRAR DEVOLUCIÓN
+    // =====================================================
+    @FXML
+    private void onRegistrar() {
+
+        if (txtIdDetalle.getText().isBlank() || cbMotivo.getValue() == null) {
+            mostrarAlerta("Complete los datos de la devolución");
+            return;
+        }
+
         try {
-            int id = Integer.parseInt(txtId.getText());
-            if (controller.eliminarDevolucion(id)) { actualizarTabla(); limpiarCampos(); mostrarAlerta("✅ Devolución eliminada correctamente"); }
-        } catch (Exception e) { mostrarAlerta("❌ Error: " + e.getMessage()); }
+            Devoluciones d = new Devoluciones();
+
+            d.setIdVenta(Integer.parseInt(txtIdVenta.getText()));
+            d.setIdDetalle(Integer.parseInt(txtIdDetalle.getText()));
+            d.setIdProducto(Integer.parseInt(txtIdProducto.getText()));
+            d.setCantidad(Integer.parseInt(txtCantidad.getText()));
+            d.setMotivo(cbMotivo.getValue());
+            d.setObservaciones(txtObservaciones.getText());
+            d.setIdCliente(Integer.parseInt(txtIdCliente.getText()));
+            d.setIdUsuario(Sesion.getUsuarioActual().getId());
+
+            String r = controller.registrarDevolucion(d);
+
+            if (r == null) {
+                mostrarInfo("Éxito", "Devolución registrada");
+                cargarDevoluciones();
+                onLimpiar();
+            } else {
+                mostrarAlerta(r);
+            }
+
+        } catch (Exception ex) {
+            mostrarAlerta("Datos inválidos");
+        }
     }
 
-    @FXML public void onBuscarPorFactura() {
-        try {
-            int ventaId = Integer.parseInt(txtBuscarFactura.getText());
-            List<Devoluciones> resultados = controller.obtenerDevolucionesPorFactura(ventaId);
-            listaDevoluciones.setAll(resultados);
-            if (resultados.isEmpty()) mostrarAlerta("⚠️ No se encontraron devoluciones para la factura #" + ventaId);
-        } catch (Exception e) { mostrarAlerta("❌ Error: " + e.getMessage()); }
+    // =====================================================
+    // ELIMINAR DEVOLUCIÓN
+    // =====================================================
+    @FXML
+    private void onEliminar() {
+
+        Devoluciones d = tablaDevoluciones.getSelectionModel().getSelectedItem();
+        if (d == null) {
+            mostrarAlerta("Seleccione una devolución");
+            return;
+        }
+
+        controller.eliminarDevolucion(d.getIdDevolucion());
+        cargarDevoluciones();
     }
 
-    @FXML public void onBuscarPorCedula() {
-        try {
-            String cedula = txtBuscarCedula.getText();
-            List<Devoluciones> resultados = controller.obtenerDevolucionesPorCedula(cedula);
-            listaDevoluciones.setAll(resultados);
-            if (resultados.isEmpty()) mostrarAlerta("⚠️ No se encontraron devoluciones para la cédula: " + cedula);
-        } catch (Exception e) { mostrarAlerta("❌ Error: " + e.getMessage()); }
+    // =====================================================
+    // LIMPIAR FORMULARIO
+    // =====================================================
+    @FXML
+    private void onLimpiar() {
+
+        txtIdentificacion.clear();
+        txtCliente.clear();
+        txtProducto.clear();
+        txtCantidad.clear();
+        txtObservaciones.clear();
+        cbMotivo.getSelectionModel().clearSelection();
+
+        txtIdVenta.clear();
+        txtIdDetalle.clear();
+        txtIdProducto.clear();
+        txtIdFactura.clear();
+        txtIdCliente.clear();
+
+        tablaProductosVenta.getItems().clear();
     }
 
-    @FXML public void onProcesarDevolucion() {
-        try {
-            int id = Integer.parseInt(txtId.getText());
-            if (controller.procesarDevolucion(id)) { actualizarTabla(); limpiarCampos(); mostrarAlerta("✅ Devolución procesada correctamente"); }
-            else mostrarAlerta("⚠️ No se pudo procesar la devolución. Verifica ID o estado");
-        } catch (Exception e) { mostrarAlerta("❌ Error: " + e.getMessage()); }
+    // =====================================================
+    // AUXILIARES
+    // =====================================================
+    private void cargarProductoSeleccionado(Devoluciones d) {
+
+        if (d == null) return;
+
+        txtProducto.setText(d.getNombreProducto());
+        txtCliente.setText(d.getNombreCliente());
+
+        txtIdVenta.setText(String.valueOf(d.getIdVenta()));
+        txtIdDetalle.setText(String.valueOf(d.getIdDetalle()));
+        txtIdProducto.setText(String.valueOf(d.getIdProducto()));
+        txtIdCliente.setText(String.valueOf(d.getIdCliente()));
     }
 
-    @FXML public void onLimpiar() { limpiarCampos(); }
-
-    private void limpiarCampos() {
-        txtId.clear(); txtVentaId.clear(); txtCantidad.clear(); txtMotivo.clear(); comboEstado.getSelectionModel().clearSelection();
-        txtMonto.clear(); txtComentarios.clear(); txtBuscarFactura.clear(); txtBuscarCedula.clear();
-        tablaDevoluciones.getSelectionModel().clearSelection();
+    private void cargarDevoluciones() {
+        tablaDevoluciones.setItems(controller.obtenerDevoluciones());
     }
 
-    private Devoluciones construirDevolucionDesdeFormulario() {
-        Devoluciones d = new Devoluciones();
-        if (!txtId.getText().isBlank()) d.setId(Integer.parseInt(txtId.getText()));
-        d.setVentaId(Integer.parseInt(txtVentaId.getText()));
-        d.setCantidad(Integer.parseInt(txtCantidad.getText()));
-        d.setMotivo(txtMotivo.getText());
-        d.setEstado(comboEstado.getValue());
-        d.setMontoReembolso(new BigDecimal(txtMonto.getText()));
-        d.setComentarios(txtComentarios.getText());
-        return d;
+    private void mostrarAlerta(String m) {
+        new Alert(Alert.AlertType.WARNING, m).showAndWait();
     }
 
-    private void cargarFormulario(Devoluciones d) {
-        txtId.setText(String.valueOf(d.getId()));
-        txtVentaId.setText(String.valueOf(d.getVentaId()));
-        txtCantidad.setText(String.valueOf(d.getCantidad()));
-        txtMotivo.setText(d.getMotivo());
-        comboEstado.setValue(d.getEstado());
-        txtMonto.setText(d.getMontoReembolso().toString());
-        txtComentarios.setText(d.getComentarios());
+    private void mostrarInfo(String t, String m) {
+        Alert a = new Alert(Alert.AlertType.INFORMATION, m);
+        a.setHeaderText(t);
+        a.showAndWait();
     }
-
-    private void actualizarTabla() { listaDevoluciones.setAll(controller.obtenerTodas()); }
-
-    private void mostrarAlerta(String mensaje) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION); alert.setHeaderText(null); alert.setContentText(mensaje); alert.showAndWait();
-    }
-
-    private void procesarFormulario(FormularioAccion accion, String mensaje) {
-        try { if (accion.ejecutar()) { actualizarTabla(); limpiarCampos(); mostrarAlerta("✅ Devolución " + mensaje + " correctamente"); } }
-        catch (Exception e) { mostrarAlerta("❌ Error: " + e.getMessage()); }
-    }
-
-    @FunctionalInterface
-    interface FormularioAccion { boolean ejecutar() throws Exception; }
 }

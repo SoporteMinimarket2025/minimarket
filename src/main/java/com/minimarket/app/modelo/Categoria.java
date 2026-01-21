@@ -30,8 +30,23 @@ public class Categoria {
         this.nombre = nombre;
     }
 
+    // Override equals y hashCode para facilitar comparaciones (útil en ComboBox)
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Categoria)) return false;
+        Categoria c = (Categoria) o;
+        return id == c.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(id);
+    }
+
+    // Para mostrar solo el nombre en listas y comboBox
     @Override
     public String toString() {
-        return nombre; // Mostrar solo el nombre para listas desplegables o comboBox
+        return nombre;
     }
 }

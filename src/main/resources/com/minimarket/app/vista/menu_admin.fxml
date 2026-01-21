@@ -1,41 +1,155 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.minimarket.app.controlador.MenuAdminController"
-            prefHeight="600.0" prefWidth="800.0"
-            stylesheets="@/estilos/estilos.css">
+            prefWidth="1100" prefHeight="650"
+            stylesheets="@/estilos/menu-admin.css">
 
-    <VBox alignment="CENTER" spacing="15" layoutX="240" layoutY="30" prefWidth="320">
+    <!-- ===================== TOP BAR ===================== -->
+    <top>
+        <HBox spacing="10"
+              alignment="CENTER_RIGHT"
+              styleClass="topbar">
 
-        <Label fx:id="lblBienvenida" text="Bienvenido ADMIN" styleClass="titulo">
-            <font>
-                <Font name="System Bold" size="22"/>
-            </font>
-        </Label>
+            <Label fx:id="lblBienvenida"
+                   text="Bienvenido, ADMIN"
+                   styleClass="topbar-user"/>
 
-        <!-- Módulos principales -->
-        <Button text="Usuarios" onAction="#abrirUsuarios" prefWidth="280"/>
-        <Button text="Clientes" onAction="#abrirClientes" prefWidth="280"/>
-        <Button text="Proveedores" onAction="#abrirProveedores" prefWidth="280"/>
-        <Button text="Inventario" onAction="#abrirInventario" prefWidth="280"/>
-        <Button text="Productos" onAction="#abrirProductos" prefWidth="280"/>
-        <Button text="Categorías" onAction="#abrirCategorias" prefWidth="280"/>
-        <Button text="Facturas" onAction="#abrirFacturas" prefWidth="280"/>
-        <!--<Button text="Factura Electrónica" onAction="#abrirFacturaElectronica" prefWidth="280"/>
-        -->
-        <Button text="Cuentas" onAction="#abrirCuentas" prefWidth="280"/>
-        <Button text="Movimientos de Cuenta" onAction="#abrirMovimientosCuenta" prefWidth="280"/>
-        <Button text="Ventas" onAction="#abrirVentas" prefWidth="280"/>
-        <Button text="Devoluciones" onAction="#abrirDevoluciones" prefWidth="280"/>
-        <Button text="Reportes" onAction="#abrirReportes" prefWidth="280"/>
-                <Separator prefWidth="280"/>
+            <!-- BOTÓN BACKUP -->
+            <Button text="💾 Backup"
+                    onAction="#onBackup"
+                    styleClass="backup-btn"/>
 
-                <Button text="Cerrar Sesión" onAction="#cerrarSesion"
-                        style="-fx-background-color: #d9534f; -fx-text-fill: white;" prefWidth="280"/>
+            <Button fx:id="btnCerrarSesion"
+                    text="🔒 Cerrar Sesión"
+                    onAction="#onCerrarSesion"
+                    styleClass="logout-btn"/>
+        </HBox>
+    </top>
 
+    <!-- ===================== SIDEBAR ===================== -->
+    <left>
+        <VBox spacing="10"
+              prefWidth="260"
+              minWidth="260"
+              maxWidth="260"
+              styleClass="sidebar">
+
+            <!-- LOGO -->
+            <Label text="🛒 MALU SERVICIOS"
+                   styleClass="logo"/>
+
+            <!-- BOTONES PRINCIPALES -->
+            <Button fx:id="btnDashboard"
+                    text="🏠 Dashboard"
+                    onAction="#abrirDashboard"
+                    styleClass="sidebar-btn"/>
+
+            <Button fx:id="btnUsuarios"
+                    text="👤 Usuarios"
+                    onAction="#abrirUsuarios"
+                    styleClass="sidebar-btn"/>
+
+            <Button fx:id="btnClientes"
+                    text="🧑‍🤝‍🧑 Clientes"
+                    onAction="#abrirClientes"
+                    styleClass="sidebar-btn"/>
+
+            <!-- ===== INVENTARIO ===== -->
+            <Button fx:id="btnInventario"
+                    text="📦 Inventario ▾"
+                    onAction="#btnInventarioClick"
+                    styleClass="sidebar-btn"/>
+
+            <!-- SUBMENÚ INVENTARIO -->
+            <VBox fx:id="submenuInventario"
+                  spacing="6"
+                  visible="false"
+                  managed="false"
+                  styleClass="submenu">
+
+                <padding>
+                    <Insets top="5" right="0" bottom="5" left="25"/>
+                </padding>
+
+                <Button fx:id="btnSubProductos"
+                        text="📦 Productos"
+                        onAction="#abrirSubProductos"
+                        styleClass="submenu-btn"/>
+
+                <Button fx:id="btnSubCategorias"
+                        text="🏷 Categorías"
+                        onAction="#abrirSubCategorias"
+                        styleClass="submenu-btn"/>
+
+                <Button fx:id="btnSubProveedores"
+                        text="🚚 Proveedores"
+                        onAction="#abrirSubProveedores"
+                        styleClass="submenu-btn"/>
             </VBox>
-        </AnchorPane>
+
+            <!-- ===== CUENTAS ===== -->
+            <Button fx:id="btnCuentas"
+                    text="💳 Cuentas ▾"
+                    onAction="#toggleSubmenuCuentas"
+                    styleClass="sidebar-btn"/>
+
+            <!-- SUBMENÚ CUENTAS -->
+            <VBox fx:id="submenuCuentas"
+                  spacing="6"
+                  visible="false"
+                  managed="false"
+                  styleClass="submenu">
+
+                <padding>
+                    <Insets top="5" right="0" bottom="5" left="25"/>
+                </padding>
+
+                <Button fx:id="btnSubCuentas"
+                        text="💰 Cuentas"
+                        onAction="#abrirSubCuentas"
+                        styleClass="submenu-btn"/>
+
+                <Button fx:id="btnSubMovimientosCuenta"
+                        text="📄 Movimientos"
+                        onAction="#abrirSubMovimientosCuenta"
+                        styleClass="submenu-btn"/>
+            </VBox>
+
+            <!-- OTROS MÓDULOS -->
+            <Button fx:id="btnVentas"
+                    text="🛒 Ventas"
+                    onAction="#abrirVentas"
+                    styleClass="sidebar-btn"/>
+
+            <Button fx:id="btnDevoluciones"
+                    text="↩️ Devoluciones"
+                    onAction="#abrirDevoluciones"
+                    styleClass="sidebar-btn"/>
+
+            <!-- ESPACIADOR -->
+            <VBox VBox.vgrow="ALWAYS"/>
+
+            <!-- FOOTER -->
+            <VBox alignment="CENTER"
+                  spacing="5"
+                  styleClass="sidebar-footer">
+                <Label text="Versión 1.0"/>
+                <Label text="Administrador"/>
+            </VBox>
+
+        </VBox>
+    </left>
+
+    <!-- ===================== CONTENIDO CENTRAL ===================== -->
+    <center>
+        <StackPane fx:id="contenidoPrincipal"
+                   styleClass="contenido-principal"/>
+    </center>
+
+</BorderPane>

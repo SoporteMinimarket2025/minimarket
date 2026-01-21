@@ -2,80 +2,73 @@ package com.minimarket.app.controlador;
 
 import com.minimarket.app.dao.InventarioDAO;
 import com.minimarket.app.modelo.Inventario;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
+import javafx.collections.ObservableList;
 
 public class InventarioController {
-    private final InventarioDAO inventarioDAO;
 
-    public InventarioController() {
-        this.inventarioDAO = new InventarioDAO();
+    private final InventarioDAO inventarioDAO = new InventarioDAO();
+
+    /**
+     * Obtiene todos los registros del inventario.
+     */
+    public ObservableList<Inventario> listarInventario() {
+        return inventarioDAO.obtenerInventario();
     }
 
-    public List<Inventario> obtenerTodosLosProductos() {
-        return inventarioDAO.obtenerTodosLosProductos();
-    }
-
-    public Inventario obtenerProducto(int idProducto) {
-        return inventarioDAO.obtenerProductoPorId(idProducto);
-    }
-
-    public boolean agregarProducto(String nombre, String descripcion, int cantidad,
-                                   BigDecimal precio, String proveedor, LocalDate fechaVencimiento) {
-        Inventario producto = new Inventario();
-        producto.setNombre(nombre);
-        producto.setDescripcion(descripcion);
-        producto.setCantidad(cantidad);
-        producto.setPrecio(precio);
-        producto.setProveedor(proveedor);
-        producto.setFechaIngreso(LocalDateTime.now());
-        producto.setFechaVencimiento(fechaVencimiento);
-        return inventarioDAO.insertarProducto(producto);
-    }
-
-    public boolean actualizarProducto(int idProducto, String nombre, String descripcion,
-                                      int cantidad, BigDecimal precio, String proveedor,
-                                      LocalDate fechaVencimiento) {
-        Inventario producto = new Inventario();
-        producto.setIdProducto(idProducto);
-        producto.setNombre(nombre);
-        producto.setDescripcion(descripcion);
-        producto.setCantidad(cantidad);
-        producto.setPrecio(precio);
-        producto.setProveedor(proveedor);
-        producto.setFechaVencimiento(fechaVencimiento);
-        return inventarioDAO.actualizarProducto(producto);
-    }
-
-    public boolean eliminarProducto(int idProducto) {
-        return inventarioDAO.eliminarProducto(idProducto);
-    }
-
-    public List<Inventario> obtenerProductosProximosAVencer(int dias) {
-        return inventarioDAO.obtenerProductosProximosAVencer(dias);
-    }
-
-    public List<Inventario> obtenerProductosVencidos() {
-        return inventarioDAO.obtenerTodosLosProductos().stream()
-                .filter(Inventario::estaVencido)
-                .toList();
-    }
-
-    public boolean reducirStock(int idProducto, int cantidad) {
-        Inventario producto = inventarioDAO.obtenerProductoPorId(idProducto);
-        if (producto != null && producto.getCantidad() >= cantidad) {
-            producto.reducirStock(cantidad);
-            return inventarioDAO.actualizarProducto(producto);
+    /**
+     * Agrega un nuevo registro de inventario.
+     */
+    public boolean agregarInventario(Inventario inventario) {
+        if (inventario.getProductoId() <= 0 || inventario.getCantidad() < 0) {
+            System.err.println("Datos de inventario inválidos. Asegúrate que producto y cantidad estén correctos.");
+            return false;
         }
-        return false;
+        return inventarioDAO.insertarInventario(inventario);
     }
 
-    public List<Inventario> buscarPorNombre(String nombre) {
-        return inventarioDAO.obtenerTodosLosProductos().stream()
-                .filter(p -> p.getNombre().toLowerCase().contains(nombre.toLowerCase()))
-                .toList();
+    /**
+     * Actualiza un registro existente del inventario.
+     */
+    public boolean actualizarInventario(Inventario inventario) {
+        if (inventario.getId() <= 0) {
+            System.err.println("ID de inventario inválido.");
+            return false;
+        }
+        return inventarioDAO.actualizarInventario(inventario);
+    }
+
+    /**
+     * Elimina un registro del inventario.
+     */
+    public boolean eliminarInventario(int idInventario) {
+        return inventarioDAO.eliminarInventario(idInventario);
+    }
+
+    /**
+     * Aumenta el stock de un producto.
+     */
+    public boolean aumentarStock(int productoId, int cantidad) {
+        return inventarioDAO.aumentarStock(productoId, cantidad);
+    }
+
+    /**
+     * Reduce el stock de un producto.
+     */
+    public boolean reducirStock(int productoId, int cantidad) {
+        return inventarioDAO.reducirStock(productoId, cantidad);
+    }
+
+    /**
+     * Busca registros del inventario por nombre de producto.
+     */
+    public ObservableList<Inventario> buscarPorNombre(String nombre) {
+        return inventarioDAO.buscarPorNombre(nombre);
+    }
+
+    /**
+     * Filtra productos vencidos o próximos a vencer.
+     */
+    public ObservableList<Inventario> filtrarVencidos() {
+        return inventarioDAO.obtenerVencidos();
     }
 }

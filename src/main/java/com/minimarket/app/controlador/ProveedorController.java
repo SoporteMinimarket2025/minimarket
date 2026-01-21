@@ -13,17 +13,33 @@ public class ProveedorController {
         this.proveedorDAO = new ProveedorDAO();
     }
 
-    // Obtener todos los proveedores
+    /**
+     * Obtiene todos los proveedores, activos e inactivos.
+     * @return lista de proveedores
+     */
     public List<Proveedor> obtenerTodosProveedores() {
         return proveedorDAO.obtenerTodos();
     }
 
-    // Obtener proveedor por ID
+    /**
+     * Obtiene un proveedor por su ID.
+     * @param id identificador del proveedor
+     * @return proveedor o null si no existe
+     */
     public Proveedor obtenerProveedor(int id) {
         return proveedorDAO.obtenerPorId(id);
     }
 
-    // Crear nuevo proveedor
+    /**
+     * Crea un nuevo proveedor.
+     * La fecha de registro se puede asignar aquí si quieres usar la fecha actual.
+     * @param nombre nombre del proveedor
+     * @param telefono teléfono del proveedor
+     * @param correo correo electrónico
+     * @param direccion dirección física
+     * @param runt registro único nacional tributario o similar
+     * @return true si se insertó correctamente
+     */
     public boolean crearProveedor(String nombre, String telefono, String correo,
                                   String direccion, String runt) {
         Proveedor nuevo = new Proveedor();
@@ -33,10 +49,26 @@ public class ProveedorController {
         nuevo.setDireccion(direccion);
         nuevo.setRunt(runt);
 
+        // Se asigna la fecha de registro actual al crear proveedor
+        nuevo.setFechaRegistro(LocalDate.now());
+
+        // Por defecto un proveedor nuevo está activo
+        nuevo.setActivo(true);
+
         return proveedorDAO.insertar(nuevo);
     }
 
-    // Actualizar proveedor
+    /**
+     * Actualiza un proveedor existente.
+     * @param id ID del proveedor a actualizar
+     * @param nombre nombre nuevo
+     * @param telefono teléfono nuevo
+     * @param correo correo nuevo
+     * @param direccion dirección nueva
+     * @param runt nuevo runt
+     * @param activo estado activo/inactivo
+     * @return true si se actualizó correctamente
+     */
     public boolean actualizarProveedor(int id, String nombre, String telefono,
                                        String correo, String direccion, String runt,
                                        boolean activo) {
@@ -49,27 +81,44 @@ public class ProveedorController {
         actualizado.setRunt(runt);
         actualizado.setActivo(activo);
 
+        // La fecha de registro normalmente no se actualiza aquí
+
         return proveedorDAO.actualizar(actualizado);
     }
 
-    // Desactivar proveedor
+    /**
+     * Desactiva un proveedor (no lo elimina físicamente).
+     * @param id ID del proveedor
+     * @return true si se desactivó correctamente
+     */
     public boolean desactivarProveedor(int id) {
         return proveedorDAO.eliminar(id);
     }
 
-    // Obtener proveedores activos
+    /**
+     * Obtiene solo los proveedores activos.
+     * @return lista de proveedores activos
+     */
     public List<Proveedor> obtenerProveedoresActivos() {
         return proveedorDAO.obtenerActivos();
     }
 
-    // Buscar proveedores por nombre
+    /**
+     * Busca proveedores cuyo nombre contiene el texto dado.
+     * @param nombre texto de búsqueda
+     * @return lista de proveedores que coinciden
+     */
     public List<Proveedor> buscarProveedores(String nombre) {
         return proveedorDAO.buscarPorNombre(nombre);
     }
 
-    // Validar RUT/RUN (ejemplo para Chile)
+    /**
+     * Valida un RUT/RUN básico (ejemplo para Chile).
+     * Solo verifica longitud y que sean dígitos.
+     * @param runt RUT/RUN a validar
+     * @return true si es válido
+     */
     public boolean validarRunt(String runt) {
-        // Implementación básica de validación
         return runt != null && runt.length() >= 8 && runt.matches("\\d+");
     }
 }

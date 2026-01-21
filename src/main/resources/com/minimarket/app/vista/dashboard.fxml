@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.minimarket.app.controlador.DashboardController">
+
+    <!-- ===================== ENCABEZADO ===================== -->
+    <top>
+        <HBox spacing="20" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <Label text="📊 DASHBOARD"
+                   styleClass="dashboard-title"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- BOTÓN CIERRE DE CAJA -->
+            <Button text="🧾 Cierre de Caja"
+                    onAction="#onGenerarCierreCaja"
+                    styleClass="btn-primary"/>
+        </HBox>
+    </top>
+
+    <!-- ===================== CONTENIDO ===================== -->
+    <center>
+        <VBox spacing="20" styleClass="dashboard-container">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- ================= MÉTRICAS ================= -->
+            <HBox spacing="20">
+
+                <VBox styleClass="card" spacing="8">
+                    <Label text="💰 Ventas del Día"/>
+                    <Label fx:id="lblVentasHoy" text=" 0.00"/>
+                </VBox>
+
+                <VBox styleClass="card" spacing="8">
+                    <Label text="📦 Productos Vendidos"/>
+                    <Label fx:id="lblCantidadVentas" text="0"/>
+                </VBox>
+
+                <VBox styleClass="card" spacing="8">
+                    <Label text="👥 Clientes Activos"/>
+                    <Label fx:id="lblClientes" text="0"/>
+                </VBox>
+
+            </HBox>
+
+            <!-- ================= TABLA ================= -->
+            <Label text="🛒 Productos más vendidos"
+                   style="-fx-font-weight: bold;"/>
+
+            <TableView fx:id="tablaProductos" prefHeight="220">
+                <columns>
+                    <TableColumn fx:id="colProducto" text="Producto" prefWidth="240"/>
+                    <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="120"/>
+                    <TableColumn fx:id="colTotal" text="Total" prefWidth="140"/>
+                </columns>
+            </TableView>
+
+            <Label fx:id="lblSinProductos"
+                   text="📦 Aún no hay productos vendidos"
+                   visible="false"
+                   style="-fx-text-fill: #7f8c8d; -fx-font-style: italic;"/>
+
+            <!-- ================= GRÁFICO ================= -->
+            <Label text="📈 Ventas por producto"
+                   style="-fx-font-weight: bold;"/>
+
+            <BarChart fx:id="graficoVentas" prefHeight="260">
+                <xAxis>
+                    <CategoryAxis fx:id="ejeX" label="Producto"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="ejeY" label="Cantidad Vendida"/>
+                </yAxis>
+            </BarChart>
+
+            <Label fx:id="lblSinVentas"
+                   text="📈 Aún no hay ventas registradas"
+                   visible="false"
+                   style="-fx-text-fill: #7f8c8d; -fx-font-style: italic;"/>
+
+        </VBox>
+    </center>
+
+</BorderPane>

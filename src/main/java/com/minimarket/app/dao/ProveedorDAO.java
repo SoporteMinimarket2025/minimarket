@@ -19,7 +19,15 @@ public class ProveedorDAO {
         p.setCorreo(rs.getString("correo"));
         p.setDireccion(rs.getString("direccion"));
         p.setRunt(rs.getString("runt"));
-        p.setFechaRegistro(rs.getDate("fecha_registro").toLocalDate());
+
+        // Manejo seguro de fechaRegistro para evitar NullPointerException
+        Date fecha = rs.getDate("fecha_registro");
+        if (fecha != null) {
+            p.setFechaRegistro(fecha.toLocalDate());
+        } else {
+            p.setFechaRegistro(null);
+        }
+
         p.setActivo(rs.getBoolean("activo"));
         return p;
     }
@@ -27,7 +35,7 @@ public class ProveedorDAO {
     // Obtener todos los proveedores
     public List<Proveedor> obtenerTodos() {
         List<Proveedor> proveedores = new ArrayList<>();
-        String sql = "SELECT * FROM proveedor ORDER BY nombre";
+        String sql = "SELECT * FROM proveedores ORDER BY nombre";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -45,7 +53,7 @@ public class ProveedorDAO {
 
     // Obtener proveedor por ID
     public Proveedor obtenerPorId(int id) {
-        String sql = "SELECT * FROM proveedor WHERE id = ?";
+        String sql = "SELECT * FROM proveedores WHERE id = ?";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -65,7 +73,7 @@ public class ProveedorDAO {
 
     // Insertar nuevo proveedor
     public boolean insertar(Proveedor proveedor) {
-        String sql = "INSERT INTO proveedor (nombre, telefono, correo, direccion, runt, fecha_registro, activo) " +
+        String sql = "INSERT INTO proveedores (nombre, telefono, correo, direccion, runt, fecha_registro, activo) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConexionDB.obtenerConexion();
@@ -76,7 +84,14 @@ public class ProveedorDAO {
             stmt.setString(3, proveedor.getCorreo());
             stmt.setString(4, proveedor.getDireccion());
             stmt.setString(5, proveedor.getRunt());
-            stmt.setDate(6, Date.valueOf(proveedor.getFechaRegistro()));
+
+            // Verificar si fechaRegistro es null para evitar errores
+            if (proveedor.getFechaRegistro() != null) {
+                stmt.setDate(6, Date.valueOf(proveedor.getFechaRegistro()));
+            } else {
+                stmt.setNull(6, java.sql.Types.DATE);
+            }
+
             stmt.setBoolean(7, proveedor.isActivo());
 
             int affectedRows = stmt.executeUpdate();
@@ -98,8 +113,8 @@ public class ProveedorDAO {
 
     // Actualizar proveedor existente
     public boolean actualizar(Proveedor proveedor) {
-        String sql = "UPDATE proveedor SET nombre = ?, telefono = ?, correo = ?, " +
-                "direccion = ?, runt = ?, activo = ? WHERE id = ?";
+        String sql = "UPDATE proveedores SET nombre = ?, telefono = ?, correo = ?, " +
+                "direccion = ?, runt = ?, fecha_registro = ?, activo = ? WHERE id = ?";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -109,8 +124,16 @@ public class ProveedorDAO {
             stmt.setString(3, proveedor.getCorreo());
             stmt.setString(4, proveedor.getDireccion());
             stmt.setString(5, proveedor.getRunt());
-            stmt.setBoolean(6, proveedor.isActivo());
-            stmt.setInt(7, proveedor.getId());
+
+            // Verificar si fechaRegistro es null para evitar errores
+            if (proveedor.getFechaRegistro() != null) {
+                stmt.setDate(6, Date.valueOf(proveedor.getFechaRegistro()));
+            } else {
+                stmt.setNull(6, java.sql.Types.DATE);
+            }
+
+            stmt.setBoolean(7, proveedor.isActivo());
+            stmt.setInt(8, proveedor.getId());
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -122,7 +145,7 @@ public class ProveedorDAO {
 
     // Eliminar (desactivar) proveedor
     public boolean eliminar(int id) {
-        String sql = "UPDATE proveedor SET activo = false WHERE id = ?";
+        String sql = "UPDATE proveedores SET activo = false WHERE id = ?";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -139,7 +162,7 @@ public class ProveedorDAO {
     // Obtener proveedores activos
     public List<Proveedor> obtenerActivos() {
         List<Proveedor> proveedores = new ArrayList<>();
-        String sql = "SELECT * FROM proveedor WHERE activo = true ORDER BY nombre";
+        String sql = "SELECT * FROM proveedores WHERE activo = true ORDER BY nombre";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -158,7 +181,7 @@ public class ProveedorDAO {
     // Buscar proveedores por nombre
     public List<Proveedor> buscarPorNombre(String nombreBusqueda) {
         List<Proveedor> proveedores = new ArrayList<>();
-        String sql = "SELECT * FROM proveedor WHERE nombre LIKE ? ORDER BY nombre";
+        String sql = "SELECT * FROM proveedores WHERE nombre LIKE ? ORDER BY nombre";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

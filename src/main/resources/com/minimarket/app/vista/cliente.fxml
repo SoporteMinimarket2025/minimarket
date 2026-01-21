@@ -1,67 +1,131 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.minimarket.app.vista.ClienteVistaController"
-            prefWidth="800.0" prefHeight="600.0">
+            prefWidth="900" prefHeight="650">
 
-    <VBox spacing="10">
-        <padding>
-            <Insets top="20" right="20" bottom="20" left="20"/>
-        </padding>
+    <!-- ================= TÍTULO ================= -->
+    <top>
+        <Label text="👥 Gestión de Clientes"
+               BorderPane.alignment="CENTER"
+               style="-fx-font-size: 22px;
+                      -fx-font-weight: bold;
+                      -fx-padding: 15;" />
+    </top>
 
-        <Label text="Gestión de Clientes" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <!-- ================= CONTENIDO ================= -->
+    <center>
+        <VBox spacing="10">
 
-        <GridPane hgap="10" vgap="10">
-            <Label text="Nombre:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <!-- ================= BÚSQUEDA ================= -->
+            <HBox spacing="10">
+                <padding>
+                    <Insets top="10" right="10" bottom="10" left="10"/>
+                </padding>
 
-            <Label text="Apellido:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtApellido" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <TextField fx:id="txtBuscar"
+                           promptText="Buscar por nombre o identificación"
+                           HBox.hgrow="ALWAYS"/>
 
-            <Label text="Tipo Identificación:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="cmbTipoIdentificacion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Button text="🔍 Buscar"
+                        onAction="#buscarCliente"/>
 
-            <Label text="Identificación:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtIdentificacion" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Button text="↺ Limpiar"
+                        onAction="#limpiar"/>
+            </HBox>
 
-            <Label text="Teléfono:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtTelefono" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <SplitPane orientation="VERTICAL">
 
-            <Label text="Email:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtEmail" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <!-- ================= TABLA ================= -->
+                <TableView fx:id="tblClientes" prefHeight="300">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colNombre" text="Nombre" prefWidth="140"/>
+                        <TableColumn fx:id="colApellido" text="Apellido" prefWidth="140"/>
+                        <TableColumn fx:id="colTipoIdentificacion" text="Tipo ID" prefWidth="140"/>
+                        <TableColumn fx:id="colIdentificacion" text="Identificación" prefWidth="120"/>
+                        <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="120"/>
+                        <TableColumn fx:id="colEmail" text="Email" prefWidth="160"/>
+                    </columns>
+                </TableView>
 
-            <Label text="Fecha Registro:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-            <DatePicker fx:id="dpFechaRegistro" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                <!-- ================= FORMULARIO ================= -->
+                <VBox fx:id="formularioCliente" spacing="15">
+                    <padding>
+                        <Insets top="15" right="20" bottom="15" left="20"/>
+                    </padding>
 
-            <Label text="Activo:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-            <CheckBox fx:id="chkActivo" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-        </GridPane>
+                    <GridPane hgap="12" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints halignment="RIGHT" prefWidth="140"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
 
-        <HBox spacing="10">
-            <Button text="Guardar" onAction="#guardarCliente"/>
-            <Button text="Actualizar" onAction="#actualizarCliente"/>
-            <Button text="Eliminar" onAction="#eliminarCliente"/>
-            <Button text="Limpiar" onAction="#limpiarFormulario"/>
-        </HBox>
+                        <Label text="Tipo ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cmbTipoIdentificacion"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-        <TextField fx:id="txtBuscar" promptText="Buscar por identificación o nombre"/>
-        <Button text="Buscar" onAction="#buscarCliente"/>
+                        <Label text="Identificación:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtIdentificacion"
+                                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-        <TableView fx:id="tblClientes" prefHeight="300">
-            <columns>
-                <TableColumn fx:id="colId" text="ID"/>
-                <TableColumn fx:id="colNombre" text="Nombre"/>
-                <TableColumn fx:id="colApellido" text="Apellido"/>
-                <TableColumn fx:id="colTipoIdentificacion" text="Tipo ID"/>
-                <TableColumn fx:id="colIdentificacion" text="Identificación"/>
-                <TableColumn fx:id="colTelefono" text="Teléfono"/>
-                <TableColumn fx:id="colEmail" text="Email"/>
-            </columns>
-        </TableView>
+                        <Label text="Nombre:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtNombre"
+                                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-        <Label fx:id="lblMensaje" style="-fx-font-weight: bold;"/>
-    </VBox>
-</AnchorPane>
+                        <Label text="Apellido:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtApellido"
+                                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                        <Label text="Fecha Registro:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                        <DatePicker fx:id="dpFechaRegistro"
+                                    GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                        <Label text="Teléfono:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtTelefono"
+                                   GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                        <Label text="Correo:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtEmail"
+                                   GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                        <Label text="Activo:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                        <CheckBox fx:id="chkActivo"
+                                  GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                    </GridPane>
+
+                    <!-- ================= BOTONES ================= -->
+                    <HBox spacing="12" alignment="CENTER_RIGHT">
+                        <Button fx:id="btnGuardar"
+                                text="💾 Guardar"
+                                onAction="#guardarCliente"/>
+
+                        <Button fx:id="btnActualizar"
+                                text="✏️ Actualizar"
+                                onAction="#actualizarCliente"/>
+
+                        <Button fx:id="btnEliminar"
+                                text="🗑 Eliminar"
+                                onAction="#eliminarCliente"/>
+
+                        <Button text="🧹 Limpiar"
+                                onAction="#limpiar"/>
+                    </HBox>
+
+                    <!-- ================= MENSAJES ================= -->
+                    <Label fx:id="lblMensaje"
+                           text=""
+                           style="-fx-font-weight: bold;" />
+
+                </VBox>
+
+            </SplitPane>
+        </VBox>
+    </center>
+
+</BorderPane>

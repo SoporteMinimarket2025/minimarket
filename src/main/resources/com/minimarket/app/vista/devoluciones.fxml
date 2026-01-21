@@ -1,70 +1,127 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
 
-<VBox xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.minimarket.app.vista.DevolucionesVistaController" spacing="10">
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.minimarket.app.vista.DevolucionesVistaController"
+            prefWidth="900" prefHeight="650">
 
-    <!-- Padding corregido -->
-    <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
-    </padding>
+    <!-- ===================== ENCABEZADO ===================== -->
+    <top>
+        <VBox spacing="10" alignment="CENTER" style="-fx-background-color:#f2f2f2;">
+            <padding>
+                <Insets top="15" right="15" bottom="10" left="15"/>
+            </padding>
 
-    <!-- Formulario -->
-    <GridPane hgap="10" vgap="10">
-        <Label text="ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtId" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="📦 Gestión de Devoluciones"
+                   style="-fx-font-size:22px; -fx-font-weight:bold;"/>
 
-        <Label text="Venta ID:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtVentaId" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <HBox spacing="10" alignment="CENTER">
+                <Label text="🆔 Identificación:"/>
+                <TextField fx:id="txtIdentificacion"
+                           promptText="Ingrese identificación"
+                           onKeyReleased="#onBuscarIdentificacion"
+                           HBox.hgrow="ALWAYS"/>
 
-        <Label text="Cantidad:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtCantidad" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Button text="🧹 Limpiar" onAction="#onLimpiar"/>
+            </HBox>
+        </VBox>
+    </top>
 
-        <Label text="Motivo:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtMotivo" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    <!-- ===================== CONTENIDO ===================== -->
+    <center>
+        <VBox spacing="15">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
 
-        <Label text="Estado:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="comboEstado" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <!-- ========= TABLA PRODUCTOS DE LA VENTA ========= -->
+            <VBox spacing="5">
+                <Label text="🧾 Productos de la venta"
+                       style="-fx-font-size:14px; -fx-font-weight:bold;"/>
 
-        <Label text="Monto:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtMonto" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <TableView fx:id="tablaProductosVenta" prefHeight="150">
+                    <columns>
+                        <TableColumn fx:id="colProdVenta"
+                                     text="📦 Producto"
+                                     prefWidth="400"/>
+                        <TableColumn fx:id="colCantVendida"
+                                     text="🔢 Cant. Vendida"
+                                     prefWidth="150"/>
+                    </columns>
+                </TableView>
+            </VBox>
 
-        <Label text="Comentarios:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-        <TextArea fx:id="txtComentarios" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-    </GridPane>
+            <!-- ========= TABLA DEVOLUCIONES ========= -->
+            <VBox spacing="5">
+                <Label text="📦 Devoluciones registradas"
+                       style="-fx-font-size:14px; -fx-font-weight:bold;"/>
 
-    <!-- Botones -->
-    <HBox spacing="10">
-        <Button text="Registrar" onAction="#onRegistrar"/>
-        <Button text="Actualizar" onAction="#onActualizar"/>
-        <Button text="Eliminar" onAction="#onEliminar"/>
-        <Button text="Procesar" onAction="#onProcesarDevolucion"/>
-        <Button text="Limpiar" onAction="#onLimpiar"/>
-    </HBox>
+                <TableView fx:id="tablaDevoluciones" prefHeight="200">
+                    <columns>
+                        <TableColumn fx:id="colIdDev" text="🆔 ID" prefWidth="60"/>
+                        <TableColumn fx:id="colCliente" text="👤 Cliente" prefWidth="150"/>
+                        <TableColumn fx:id="colProducto" text="📦 Producto" prefWidth="150"/>
+                        <TableColumn fx:id="colCantidad" text="🔢 Cant." prefWidth="80"/>
+                        <TableColumn fx:id="colMotivo" text="❓ Motivo" prefWidth="150"/>
+                        <TableColumn fx:id="colFecha" text="📅 Fecha" prefWidth="110"/>
+                        <TableColumn fx:id="colUsuario" text="👨‍💼 Usuario" prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </VBox>
 
-    <!-- Buscadores -->
-    <HBox spacing="10">
-        <Label text="Buscar por Factura:"/>
-        <TextField fx:id="txtBuscarFactura"/>
-        <Button text="Buscar" onAction="#onBuscarPorFactura"/>
+            <!-- ========= FORMULARIO ========= -->
+            <GridPane fx:id="contenedorFormulario"
+                      hgap="10" vgap="10"
+                      style="-fx-border-color:#ccc; -fx-padding:10;">
 
-        <Label text="Buscar por Cédula:"/>
-        <TextField fx:id="txtBuscarCedula"/>
-        <Button text="Buscar" onAction="#onBuscarPorCedula"/>
-    </HBox>
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="30"/>
+                    <ColumnConstraints percentWidth="70"/>
+                </columnConstraints>
 
-    <!-- Tabla de devoluciones -->
-    <TableView fx:id="tablaDevoluciones">
-        <columns>
-            <TableColumn fx:id="colVentaId" text="Venta ID"/>
-            <TableColumn fx:id="colCantidad" text="Cantidad"/>
-            <TableColumn fx:id="colMotivo" text="Motivo"/>
-            <TableColumn fx:id="colEstado" text="Estado"/>
-            <TableColumn fx:id="colMonto" text="Monto"/>
-            <TableColumn fx:id="colFecha" text="Fecha"/>
-        </columns>
-    </TableView>
-</VBox>
+                <Label text="👤 Cliente:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCliente" editable="false"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="📦 Producto:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtProducto" editable="false"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="🔢 Cantidad a devolver:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCantidad"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="❓ Motivo:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbMotivo"
+                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="📝 Observaciones:"
+                       GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextArea fx:id="txtObservaciones"
+                          prefRowCount="3"
+                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                <!-- BOTONES -->
+                <HBox spacing="10" alignment="CENTER_LEFT"
+                      GridPane.rowIndex="5" GridPane.columnIndex="1">
+                    <Button text="✅ Registrar" onAction="#onRegistrar"/>
+                    <Button text="🗑️ Eliminar" onAction="#onEliminar"/>
+                </HBox>
+
+                <!-- CAMPOS OCULTOS -->
+                <TextField fx:id="txtIdVenta" visible="false" managed="false"/>
+                <TextField fx:id="txtIdDetalle" visible="false" managed="false"/>
+                <TextField fx:id="txtIdProducto" visible="false" managed="false"/>
+                <TextField fx:id="txtIdFactura" visible="false" managed="false"/>
+                <TextField fx:id="txtIdCliente" visible="false" managed="false"/>
+                <TextField fx:id="txtNombreUsuario" visible="false" managed="false"/>
+
+            </GridPane>
+        </VBox>
+    </center>
+
+</BorderPane>

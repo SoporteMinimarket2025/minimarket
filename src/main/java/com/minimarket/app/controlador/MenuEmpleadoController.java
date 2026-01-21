@@ -2,16 +2,15 @@ package com.minimarket.app.controlador;
 
 import com.minimarket.app.modelo.Usuario;
 import com.minimarket.app.util.Sesion;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
+import javafx.scene.Node;
 import javafx.stage.Stage;
+import javafx.scene.Scene;
 
 import java.io.IOException;
 
@@ -21,76 +20,120 @@ public class MenuEmpleadoController {
     private Label lblBienvenida;
 
     @FXML
+    private StackPane contenidoPrincipal;
+
+    /**
+     * Se ejecuta al cargar la vista.
+     * Configura la bienvenida y abre el dashboard automáticamente.
+     */
+    @FXML
     public void initialize() {
         Usuario usuario = Sesion.getUsuarioActual();
-        lblBienvenida.setText("Bienvenido, " + usuario.getNombre().toUpperCase() + " (EMPLEADO)");
+
+        if (usuario != null) {
+            lblBienvenida.setText("Bienvenido, "
+                    + usuario.getNombre().toUpperCase()
+                    + " (EMPLEADO)");
+        }
+
+        // Cargar automáticamente el dashboard para empleado
+        abrirDashboard();
+    }
+
+    // ========================
+    //  MÉTODOS PARA ABRIR MÓDULOS
+    // ========================
+
+    @FXML
+    public void abrirDashboard() {
+        cargarModulo("/com/minimarket/app/vista/dashboard.fxml");
     }
 
     @FXML
-    private void abrirClientes(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/cliente.fxml", "Clientes");
+    private void abrirClientes() {
+        cargarModulo("/com/minimarket/app/vista/cliente.fxml");
     }
 
     @FXML
-    private void abrirVentas(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/venta" +
-                ".fxml", "Ventas");
+    private void abrirInventario() {
+        cargarModulo("/com/minimarket/app/vista/inventario.fxml");
     }
 
     @FXML
-    private void abrirDevoluciones(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/devoluciones.fxml", "Devoluciones");
+    private void abrirVentas() {
+        cargarModulo("/com/minimarket/app/vista/venta.fxml");
     }
 
     @FXML
-    private void abrirInventario(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/inventario.fxml", "Inventario");
+    private void abrirDevoluciones() {
+        cargarModulo("/com/minimarket/app/vista/devoluciones.fxml");
     }
 
+    // ========================
+    //      CERRAR SESIÓN
+    // ========================
+
     @FXML
-    private void cerrarSesion(ActionEvent event) {
+    private void cerrarSesion() {
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
         alerta.setTitle("Cerrar sesión");
         alerta.setHeaderText(null);
         alerta.setContentText("¿Deseas cerrar sesión?");
 
         if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+
+            // limpiar sesión
             Sesion.cerrarSesion();
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+
+            // cerrar ventana actual
+            Stage stage = (Stage) lblBienvenida.getScene().getWindow();
             stage.close();
+
+            // regresar al login
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/minimarket/app/vista/loginview.fxml"));
-                Parent root = loader.load();
+                FXMLLoader loader = new FXMLLoader(getClass()
+                        .getResource("/com/minimarket/app/vista/loginview.fxml"));
+
                 Stage loginStage = new Stage();
+                loginStage.setScene(new Scene(loader.load()));
                 loginStage.setTitle("Iniciar Sesión");
-                loginStage.setScene(new Scene(root));
+                loginStage.centerOnScreen();
                 loginStage.show();
+
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
     }
 
-    private void abrirVentana(String rutaFXML, String titulo) {
+    // ========================
+    //   MÉTODO PARA CARGAR MÓDULOS
+    // ========================
+
+    /**
+     * Carga cualquier módulo dentro del StackPane "contenidoPrincipal".
+     * Funciona para todas las vistas de empleado.
+     */
+    private void cargarModulo(String rutaFXML) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(rutaFXML));
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.setTitle(titulo);
-            stage.setScene(new Scene(root));
-            stage.setResizable(false);
-            stage.show();
+            Node node = loader.load();
+
+            contenidoPrincipal.getChildren().setAll(node);
+
         } catch (IOException e) {
             e.printStackTrace();
-            mostrarAlerta("Error", "No se pudo abrir: " + titulo);
+            mostrarError("No se pudo cargar el módulo: " + rutaFXML);
         }
     }
 
-    private void mostrarAlerta(String titulo, String contenido) {
-        Alert alerta = new Alert(Alert.AlertType.ERROR);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(contenido);
-        alerta.showAndWait();
+    // ========================
+    //      ALERTAS ÚTILES
+    // ========================
+
+    private void mostrarError(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje, ButtonType.OK);
+        alerta.setHeaderText("Error");
+        alerta.show();
     }
 }

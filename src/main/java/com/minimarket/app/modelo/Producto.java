@@ -1,106 +1,69 @@
 package com.minimarket.app.modelo;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
 public class Producto {
+
     private int id;
+    private String codigo;         // NUEVO campo código
     private String nombre;
-    private BigDecimal precio; // ✅ CAMBIADO de double a BigDecimal
-    private int stock;
-    private Categoria categoria;
-    private LocalDate fechaVencimiento;
-    private LocalDate fechaEntrada;
+    private String descripcion;
+    private double precio;
+    private Integer categoriaId;
+    private Integer proveedorId;
+    private boolean activo;
 
-    public Producto() {}
+    // Nombres descriptivos para mostrar en la vista (no se guardan en BD)
+    private String categoriaNombre;
+    private String proveedorNombre;
 
-    public Producto(int id, String nombre, BigDecimal precio, int stock, Categoria categoria,
-                    LocalDate fechaVencimiento, LocalDate fechaEntrada) {
+    public Producto() {
+        this.activo = true;
+    }
+
+    public Producto(int id, String codigo, String nombre, String descripcion, double precio,
+                    Integer categoriaId, Integer proveedorId, boolean activo) {
         this.id = id;
+        this.codigo = codigo;
         this.nombre = nombre;
+        this.descripcion = descripcion;
         this.precio = precio;
-        this.stock = stock;
-        this.categoria = categoria;
-        this.fechaVencimiento = fechaVencimiento;
-        this.fechaEntrada = fechaEntrada;
+        this.categoriaId = categoriaId;
+        this.proveedorId = proveedorId;
+        this.activo = activo;
     }
 
-    // === Getters y Setters ===
+    // Getters y Setters
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public int getId() {
-        return id;
-    }
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public int getIdProducto() {
-        return id;
-    }
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public double getPrecio() { return precio; }
+    public void setPrecio(double precio) { this.precio = precio; }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+    public Integer getCategoriaId() { return categoriaId; }
+    public void setCategoriaId(Integer categoriaId) { this.categoriaId = categoriaId; }
 
-    public BigDecimal getPrecio() { // ✅ ahora BigDecimal
-        return precio;
-    }
+    public Integer getProveedorId() { return proveedorId; }
+    public void setProveedorId(Integer proveedorId) { this.proveedorId = proveedorId; }
 
-    public void setPrecio(BigDecimal precio) {
-        this.precio = precio;
-    }
+    public boolean isActivo() { return activo; }
+    public void setActivo(boolean activo) { this.activo = activo; }
 
-    public int getStock() {
-        return stock;
-    }
+    public String getCategoriaNombre() { return categoriaNombre; }
+    public void setCategoriaNombre(String categoriaNombre) { this.categoriaNombre = categoriaNombre; }
 
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
-    public Categoria getCategoria() {
-        return categoria;
-    }
-
-    public void setCategoria(Categoria categoria) {
-        this.categoria = categoria;
-    }
-
-    public LocalDate getFechaVencimiento() {
-        return fechaVencimiento;
-    }
-
-    public void setFechaVencimiento(LocalDate fechaVencimiento) {
-        this.fechaVencimiento = fechaVencimiento;
-    }
-
-    public LocalDate getFechaEntrada() {
-        return fechaEntrada;
-    }
-
-    public void setFechaEntrada(LocalDate fechaEntrada) {
-        this.fechaEntrada = fechaEntrada;
-    }
-
-    // === Métodos de vencimiento ===
-
-    public boolean estaVencido() {
-        return fechaVencimiento != null && fechaVencimiento.isBefore(LocalDate.now());
-    }
-
-    public boolean estaPorVencer(int dias) {
-        if (fechaVencimiento == null) return false;
-        LocalDate hoy = LocalDate.now();
-        return !fechaVencimiento.isBefore(hoy) && !fechaVencimiento.isAfter(hoy.plusDays(dias));
-    }
+    public String getProveedorNombre() { return proveedorNombre; }
+    public void setProveedorNombre(String proveedorNombre) { this.proveedorNombre = proveedorNombre; }
 
     @Override
     public String toString() {
-        return nombre + " - $" + (precio != null ? precio.toPlainString() : "0.00");
+        return codigo + " - " + nombre + " (" + proveedorNombre + ") $" + precio;
     }
 }

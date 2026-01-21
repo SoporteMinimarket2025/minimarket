@@ -5,38 +5,29 @@ import java.time.LocalDateTime;
 
 public class MovimientoCuenta {
 
-    private int idMovimiento;
-    private int cuentaId;
-    private TipoMovimiento tipo; // Cambiado a enum
+    private Integer idMovimiento; // id_movimiento
+    private Integer cuentaId;     // cuenta_id
+    private TipoMovimiento tipo;  // ahora es enum TipoMovimiento
+    private String origen;        // puede quedar String o enum (según tú prefieras)
     private BigDecimal monto;
     private LocalDateTime fecha;
     private String observacion;
 
-    public MovimientoCuenta() {
-        this.fecha = LocalDateTime.now();
-    }
+    // Getters y setters
 
-    public MovimientoCuenta(int cuentaId, TipoMovimiento tipo, BigDecimal monto, String observacion) {
-        this.cuentaId = cuentaId;
-        this.tipo = tipo;
-        this.monto = monto;
-        this.observacion = observacion;
-        this.fecha = LocalDateTime.now();
-    }
-
-    public int getIdMovimiento() {
+    public Integer getIdMovimiento() {
         return idMovimiento;
     }
 
-    public void setIdMovimiento(int idMovimiento) {
+    public void setIdMovimiento(Integer idMovimiento) {
         this.idMovimiento = idMovimiento;
     }
 
-    public int getCuentaId() {
+    public Integer getCuentaId() {
         return cuentaId;
     }
 
-    public void setCuentaId(int cuentaId) {
+    public void setCuentaId(Integer cuentaId) {
         this.cuentaId = cuentaId;
     }
 
@@ -46,6 +37,14 @@ public class MovimientoCuenta {
 
     public void setTipo(TipoMovimiento tipo) {
         this.tipo = tipo;
+    }
+
+    public String getOrigen() {
+        return origen;
+    }
+
+    public void setOrigen(String origen) {
+        this.origen = origen;
     }
 
     public BigDecimal getMonto() {
@@ -70,17 +69,5 @@ public class MovimientoCuenta {
 
     public void setObservacion(String observacion) {
         this.observacion = observacion;
-    }
-
-    @Override
-    public String toString() {
-        return "MovimientoCuenta{" +
-                "idMovimiento=" + idMovimiento +
-                ", cuentaId=" + cuentaId +
-                ", tipo=" + tipo +
-                ", monto=" + monto +
-                ", fecha=" + fecha +
-                ", observacion='" + observacion + '\'' +
-                '}';
     }
 }

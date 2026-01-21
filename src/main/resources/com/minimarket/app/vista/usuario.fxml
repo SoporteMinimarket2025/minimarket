@@ -3,76 +3,106 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.text.*?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml"
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.minimarket.app.vista.UsuarioVistaController"
-            prefWidth="800" prefHeight="600">
+            prefWidth="900" prefHeight="650">
 
+    <!-- Título superior -->
     <top>
-        <Label text="Gestión de Usuarios" BorderPane.alignment="CENTER"
-               style="-fx-font-size: 20px; -fx-padding: 15px;"/>
+        <Label text="👤 Gestión de Usuarios"
+               BorderPane.alignment="CENTER"
+               style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-padding: 15px;"/>
     </top>
 
+    <!-- Contenido central -->
     <center>
         <SplitPane orientation="VERTICAL">
 
             <!-- Tabla de usuarios -->
-            <TableView fx:id="tablaUsuarios" prefHeight="300">
+            <TableView fx:id="tablaUsuarios" prefHeight="320">
+
                 <columns>
-                    <TableColumn fx:id="colId" text="ID" prefWidth="40"/>
-                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="120"/>
-                    <TableColumn fx:id="colApellido" text="Apellido" prefWidth="120"/>
-                    <TableColumn fx:id="colUsername" text="Usuario" prefWidth="120"/>
-                    <TableColumn fx:id="colRol" text="Rol" prefWidth="100"/>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="140"/>
+                    <TableColumn fx:id="colApellido" text="Apellido" prefWidth="140"/>
+                    <TableColumn fx:id="colUsername" text="Usuario" prefWidth="140"/>
+                    <TableColumn fx:id="colRol" text="Rol" prefWidth="120"/>
                 </columns>
+
             </TableView>
 
-            <!-- Formulario -->
-            <VBox spacing="10">
+            <!-- Formulario de registro/edición -->
+            <VBox spacing="15">
+
                 <padding>
-                    <Insets top="10" right="10" bottom="10" left="10"/>
+                    <Insets top="20" right="20" bottom="20" left="20"/>
                 </padding>
-                <GridPane hgap="10" vgap="10">
+
+                <GridPane hgap="12" vgap="12">
+
                     <columnConstraints>
-                        <ColumnConstraints halignment="RIGHT"/>
+                        <!-- Columna etiquetas -->
+                        <ColumnConstraints halignment="RIGHT" prefWidth="140"/>
+                        <!-- Columna campos -->
                         <ColumnConstraints hgrow="ALWAYS"/>
                     </columnConstraints>
 
+                    <!-- Tipo de identificación -->
                     <Label text="Tipo ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
                     <ComboBox fx:id="comboTipoIdentificacion" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
+                    <!-- Identificación -->
                     <Label text="Identificación:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                     <TextField fx:id="txtIdentificacion" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
+                    <!-- Nombre -->
                     <Label text="Nombre:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                     <TextField fx:id="txtNombre" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
+                    <!-- Apellido -->
                     <Label text="Apellido:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                     <TextField fx:id="txtApellido" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-                    <Label text="Fecha Nac:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <!-- Fecha de nacimiento -->
+                    <Label text="Fecha Nacimiento:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                     <DatePicker fx:id="dateFechaNacimiento" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
+                    <!-- Usuario -->
                     <Label text="Usuario:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                     <TextField fx:id="txtUsername" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
+                    <!-- Contraseña -->
                     <Label text="Contraseña:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
                     <PasswordField fx:id="txtPassword" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
+                    <!-- Correo -->
                     <Label text="Correo:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
                     <TextField fx:id="txtCorreo" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 
+                    <!-- Rol -->
                     <Label text="Rol:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
                     <ComboBox fx:id="comboRol" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
                 </GridPane>
 
-                <HBox spacing="10" alignment="CENTER_RIGHT">
-                    <Button text="Guardar" onAction="#guardarUsuario"/>
-                    <Button text="Eliminar" onAction="#eliminarUsuario"/>
-                    <Button text="Limpiar" onAction="#cancelarRegistro"/>
-                    <Button text="Actualizar Lista" onAction="#cargarUsuarios"/>
+                <!-- Botones de acción -->
+                <HBox spacing="12" alignment="CENTER_RIGHT">
+
+                    <Button text="💾 Guardar"
+                            styleClass="btn-primary"
+                            onAction="#guardarUsuario"/>
+
+                    <Button text="🗑 Eliminar"
+                            styleClass="btn-danger"
+                            onAction="#eliminarUsuario"/>
+
+                    <Button text="❌ Cancelar"
+                            styleClass="btn-default"
+                            onAction="#cancelarRegistro"/>
                 </HBox>
+
             </VBox>
 
         </SplitPane>

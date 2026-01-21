@@ -8,46 +8,44 @@
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.minimarket.app.controlador.ResetearContrasenaController"
             stylesheets="@/estilos/estilos.css"
-            prefHeight="300.0" prefWidth="400.0"
+            prefHeight="360.0" prefWidth="420.0"
             styleClass="fondo">
 
-    <VBox alignment="CENTER" spacing="15"
-          AnchorPane.topAnchor="40.0"
-          AnchorPane.leftAnchor="50.0"
-          AnchorPane.rightAnchor="50.0">
+    <VBox alignment="CENTER"
+          spacing="18"
+          AnchorPane.topAnchor="30"
+          AnchorPane.bottomAnchor="30"
+          AnchorPane.leftAnchor="40"
+          AnchorPane.rightAnchor="40"
+          styleClass="card-ios">
 
-        <!-- Título -->
-        <Label text="🔒 Restablecer Contraseña" styleClass="titulo" />
+        <Label text="🔒 Restablecer Contraseña"
+               styleClass="titulo"/>
 
-        <!-- Campo del token -->
         <TextField fx:id="txtToken"
-                   promptText="Ingresa el código de recuperación"
-                   maxWidth="250"
+                   promptText="Código de recuperación"
+                   maxWidth="270"
                    styleClass="input-ios"/>
 
-        <!-- Campo de nueva contraseña -->
         <PasswordField fx:id="txtNuevaContrasena"
                        promptText="Nueva contraseña"
-                       maxWidth="250"
+                       maxWidth="270"
                        styleClass="input-ios"/>
 
-        <!-- Botón de acción -->
-        <Button text="Restablecer"
+        <Button text="Restablecer contraseña"
                 onAction="#restablecerContrasena"
-                maxWidth="150"
-                styleClass="boton-ios"/>
+                maxWidth="220"
+                styleClass="boton-primario-ios"/>
 
-        <!-- Botón para volver -->
         <Button text="Volver al Login"
                 onAction="#irAlLogin"
-                maxWidth="150"
-                styleClass="boton-ios"/>
+                maxWidth="220"
+                styleClass="boton-secundario-ios"/>
 
-        <!-- Mensaje de éxito o error -->
         <Label fx:id="lblMensaje"
-               id="lblMensaje"
-               wrapText="true"
                maxWidth="280"
+               wrapText="true"
                styleClass="mensaje"/>
     </VBox>
+
 </AnchorPane>

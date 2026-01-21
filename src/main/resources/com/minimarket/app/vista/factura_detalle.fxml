@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.minimarket.app.vista.FacturaDetalleVistaController">
+
+    <top>
+        <Label text="Detalles de Factura"
+               style="-fx-font-size: 20px; -fx-font-weight: bold;"
+               BorderPane.alignment="CENTER"/>
+    </top>
+
+    <center>
+        <VBox spacing="10" padding="10">
+            <TableView fx:id="tablaDetalles" prefHeight="300">
+                <columns>
+                    <TableColumn fx:id="colIdDetalle" text="ID" prefWidth="50"/>
+                    <TableColumn fx:id="colIdProducto" text="ID Producto" prefWidth="100"/>
+                    <TableColumn fx:id="colNombreProducto" text="Producto" prefWidth="200"/>
+                    <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="80"/>
+                    <TableColumn fx:id="colPrecioUnitario" text="Precio Unitario" prefWidth="120"/>
+                    <TableColumn fx:id="colSubtotal" text="Subtotal" prefWidth="120"/>
+                </columns>
+            </TableView>
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="ID Detalle:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtIdDetalle" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="ID Producto:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtIdProducto" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Producto:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNombreProducto" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Cantidad:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCantidad" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="Precio Unitario:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtPrecioUnitario" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button text="Agregar" onAction="#onAgregar"/>
+                <Button text="Actualizar" onAction="#onActualizar"/>
+                <Button text="Eliminar" onAction="#onEliminar"/>
+                <Button text="Limpiar" onAction="#onLimpiar"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

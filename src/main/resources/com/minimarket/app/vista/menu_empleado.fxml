@@ -1,31 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.minimarket.app.controlador.MenuEmpleadoController"
-            prefHeight="600.0" prefWidth="800.0"
-            stylesheets="@/estilos/estilos.css">
+            prefWidth="1100" prefHeight="650"
+            stylesheets="@/estilos/menu-empleado.css">
 
-    <VBox alignment="CENTER" spacing="15" layoutX="240" layoutY="30" prefWidth="320">
+    <!-- ========== TOP BAR (Mismo estilo que admin) ========== -->
+    <top>
+        <HBox spacing="10"
+              alignment="CENTER_RIGHT"
+              styleClass="topbar">
 
-        <Label fx:id="lblBienvenida" text="Bienvenido EMPLEADO" styleClass="titulo">
-            <font>
-                <Font name="System Bold" size="22"/>
-            </font>
-        </Label>
+            <Label fx:id="lblBienvenida"
+                   text="Bienvenido, EMPLEADO"
+                   styleClass="topbar-user" />
 
-        <Button text="Clientes" onAction="#abrirClientes" prefWidth="280"/>
-        <Button text="Ventas" onAction="#abrirVentas" prefWidth="280"/>
-        <Button text="Devoluciones" onAction="#abrirDevoluciones" prefWidth="280"/>
-        <Button text="Inventario" onAction="#abrirInventario" prefWidth="280"/>
+            <Button text="🔒 Cerrar Sesión"
+                    onAction="#cerrarSesion"
+                    styleClass="logout-btn" />
+        </HBox>
+    </top>
 
-        <Separator prefWidth="280"/>
+    <!-- ========== SIDEBAR (Mismo diseño que admin) ========== -->
+    <left>
+        <VBox spacing="12"
+              prefWidth="260"
+              maxWidth="260"
+              minWidth="260"
+              styleClass="sidebar">
 
-        <Button text="Cerrar Sesión" onAction="#cerrarSesion"
-                style="-fx-background-color: #d9534f; -fx-text-fill: white;" prefWidth="280"/>
+            <Label text="🛒 MALU SERVICIOS"
+                   styleClass="logo" />
 
-    </VBox>
-</AnchorPane>
+            <Button text="🏠 Dashboard"
+                    onAction="#abrirDashboard"
+                    styleClass="sidebar-btn" />
+
+            <Button text="🧑‍🤝‍🧑 Clientes"
+                    onAction="#abrirClientes"
+                    styleClass="sidebar-btn" />
+
+            <!-- Inventario SIN submenú para el empleado -->
+            <Button text="📦 Inventario"
+                    onAction="#abrirInventario"
+                    styleClass="sidebar-btn" />
+
+            <Button text="🛒 Ventas"
+                    onAction="#abrirVentas"
+                    styleClass="sidebar-btn" />
+
+            <Button text="↩️ Devoluciones"
+                    onAction="#abrirDevoluciones"
+                    styleClass="sidebar-btn" />
+
+            <!-- Espaciador -->
+            <VBox VBox.vgrow="ALWAYS" />
+
+            <!-- Footer -->
+            <VBox alignment="BOTTOM_CENTER"
+                  spacing="5"
+                  styleClass="sidebar-footer">
+                <Label text="Versión 1.0" />
+                <Label text="soporte@minimarket" />
+            </VBox>
+
+        </VBox>
+    </left>
+
+    <!-- ========== CONTENIDO CENTRAL ========== -->
+    <center>
+        <StackPane fx:id="contenidoPrincipal"
+                   styleClass="contenido-principal" />
+    </center>
+
+</BorderPane>

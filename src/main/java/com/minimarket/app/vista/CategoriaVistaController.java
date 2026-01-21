@@ -1,4 +1,3 @@
-// CategoriaVistaController.java
 package com.minimarket.app.vista;
 
 import com.minimarket.app.controlador.CategoriaController;
@@ -41,30 +40,50 @@ public class CategoriaVistaController {
     private void onAgregar() {
         try {
             categoriaController.agregarCategoria(txtNombre.getText());
-            cargarCategorias(); limpiar();
-        } catch (Exception e) { mostrarAlerta("Error", e.getMessage()); }
+            cargarCategorias();
+            limpiar();
+        } catch (Exception e) {
+            mostrarAlerta("Error", e.getMessage());
+        }
     }
 
     @FXML
     private void onActualizar() {
-        if (categoriaSeleccionada == null) { mostrarAlerta("Aviso", "Selecciona una categoría"); return; }
+        if (categoriaSeleccionada == null) {
+            mostrarAlerta("Aviso", "Selecciona una categoría");
+            return;
+        }
         try {
-            categoriaController.actualizarCategoria(categoriaSeleccionada.getNombre(), txtNombre.getText());
-            cargarCategorias(); limpiar();
-        } catch (Exception e) { mostrarAlerta("Error", e.getMessage()); }
+            // Usar el id y el nuevo nombre para actualizar
+            categoriaController.actualizarCategoria(categoriaSeleccionada.getId(), txtNombre.getText());
+            cargarCategorias();
+            limpiar();
+        } catch (Exception e) {
+            mostrarAlerta("Error", e.getMessage());
+        }
     }
 
     @FXML
     private void onEliminar() {
-        if (categoriaSeleccionada == null) { mostrarAlerta("Aviso", "Selecciona una categoría"); return; }
+        if (categoriaSeleccionada == null) {
+            mostrarAlerta("Aviso", "Selecciona una categoría");
+            return;
+        }
         try {
-            categoriaController.eliminarCategoria(categoriaSeleccionada.getNombre());
-            cargarCategorias(); limpiar();
-        } catch (Exception e) { mostrarAlerta("Error", e.getMessage()); }
+            // Usar el id para eliminar
+            categoriaController.eliminarCategoria(categoriaSeleccionada.getId());
+            cargarCategorias();
+            limpiar();
+        } catch (Exception e) {
+            mostrarAlerta("Error", e.getMessage());
+        }
     }
 
     private void limpiar() {
-        txtNombre.clear(); txtBuscar.clear(); listaCategorias.getSelectionModel().clearSelection(); categoriaSeleccionada = null;
+        txtNombre.clear();
+        txtBuscar.clear();
+        listaCategorias.getSelectionModel().clearSelection();
+        categoriaSeleccionada = null;
     }
 
     private void mostrarAlerta(String titulo, String mensaje) {
@@ -74,6 +93,7 @@ public class CategoriaVistaController {
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
+
     @FXML
     private void onBuscar() {
         String filtro = txtBuscar.getText().trim();
@@ -89,11 +109,7 @@ public class CategoriaVistaController {
 
     @FXML
     private void onLimpiar() {
-        txtNombre.clear();
-        txtBuscar.clear();
-        listaCategorias.getSelectionModel().clearSelection();
-        categoriaSeleccionada = null;
+        limpiar();
         cargarCategorias();
     }
-
 }

@@ -31,8 +31,8 @@ public class DetalleVentaVistaController {
     @FXML
     public void initialize() {
         colIdDetalle.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getIdDetalle()).asObject());
-        colIdVenta.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getIdVenta()).asObject());
-        colIdProducto.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getIdProducto()).asObject());
+        colIdVenta.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getVentaId()).asObject());
+        colIdProducto.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getProductoId()).asObject());
         colCantidad.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getCantidad()).asObject());
         colPrecioUnitario.setCellValueFactory(data -> new javafx.beans.property.SimpleObjectProperty<>(data.getValue().getPrecioUnitario()));
         colSubtotal.setCellValueFactory(data -> new javafx.beans.property.SimpleObjectProperty<>(data.getValue().getSubtotal()));
@@ -60,8 +60,8 @@ public class DetalleVentaVistaController {
             BigDecimal precioUnitario = new BigDecimal(txtPrecioUnitario.getText());
 
             DetalleVenta detalle = new DetalleVenta();
-            detalle.setIdVenta(idVenta);
-            detalle.setIdProducto(idProducto);
+            detalle.setVentaId(idVenta);
+            detalle.setProductoId(idProducto);
             detalle.setCantidad(cantidad);
             detalle.setPrecioUnitario(precioUnitario);
             detalle.calcularSubtotal();

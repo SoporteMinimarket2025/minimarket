@@ -5,58 +5,84 @@ import com.minimarket.app.modelo.MovimientoCuenta;
 import com.minimarket.app.modelo.TipoMovimiento;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DAO encargado de gestionar los movimientos de cuenta.
+ * Funciona tanto dentro como fuera de transacciones.
+ */
 public class MovimientoCuentaDAO {
 
-    // -----------------------------------
-    // Métodos originales (con conexión propia)
-    // -----------------------------------
+    /**
+     * --------------------------------------------------------------
+     * INSERTAR MOVIMIENTO (usa una conexión existente)
+     * --------------------------------------------------------------
+     * Este método debe usarse cuando se está realizando una venta a crédito
+     * dentro de una transacción junto con CuentaDAO.
+     */
+    public boolean registrarMovimiento(MovimientoCuenta mov, Connection conn) {
 
-    public boolean registrarMovimiento(MovimientoCuenta movimiento) {
-        String sql = "INSERT INTO movimiento_cuenta (cuenta_id, tipo, monto, fecha, observacion) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        String sql = """
+            INSERT INTO movimiento_cuenta 
+            (cuenta_id, tipo, origen, monto, fecha, observacion)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """;
 
-            stmt.setInt(1, movimiento.getCuentaId());
-            stmt.setString(2, movimiento.getTipo().toString());
-            stmt.setBigDecimal(3, movimiento.getMonto());
-            stmt.setTimestamp(4, Timestamp.valueOf(movimiento.getFecha()));
-            stmt.setString(5, movimiento.getObservacion());
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, mov.getCuentaId());
+            stmt.setString(2, mov.getTipo().name());
+            stmt.setString(3, mov.getOrigen());
+            stmt.setBigDecimal(4, mov.getMonto());
+            stmt.setTimestamp(5, Timestamp.valueOf(mov.getFecha()));
+            stmt.setString(6, mov.getObservacion());
 
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.err.println("Error al registrar movimiento: " + e.getMessage());
+            System.err.println("❌ Error registrarMovimiento: " + e.getMessage());
             return false;
         }
     }
 
+    /**
+     * --------------------------------------------------------------
+     * OBTENER MOVIMIENTOS POR CUENTA
+     * --------------------------------------------------------------
+     * Consulta todos los movimientos asociados a una cuenta.
+     */
     public List<MovimientoCuenta> obtenerMovimientosPorCuenta(int cuentaId) {
         List<MovimientoCuenta> lista = new ArrayList<>();
+
         String sql = "SELECT * FROM movimiento_cuenta WHERE cuenta_id = ? ORDER BY fecha DESC";
 
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, cuentaId);
-            ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) {
-                MovimientoCuenta mov = mapearMovimiento(rs);
-                lista.add(mov);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearMovimiento(rs));
+                }
             }
 
         } catch (SQLException e) {
-            System.err.println("Error al obtener movimientos: " + e.getMessage());
+            System.err.println("❌ Error obtenerMovimientosPorCuenta: " + e.getMessage());
         }
 
         return lista;
     }
 
+    /**
+     * --------------------------------------------------------------
+     * 🔥 OBTENER TODOS LOS MOVIMIENTOS (para vistas administrativas)
+     * --------------------------------------------------------------
+     */
     public List<MovimientoCuenta> obtenerTodos() {
         List<MovimientoCuenta> lista = new ArrayList<>();
+
         String sql = "SELECT * FROM movimiento_cuenta ORDER BY fecha DESC";
 
         try (Connection conn = ConexionDB.obtenerConexion();
@@ -64,140 +90,76 @@ public class MovimientoCuentaDAO {
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-                MovimientoCuenta mov = mapearMovimiento(rs);
-                lista.add(mov);
+                lista.add(mapearMovimiento(rs));
             }
 
         } catch (SQLException e) {
-            System.err.println("Error al obtener todos los movimientos: " + e.getMessage());
+            System.err.println("❌ Error obtenerTodos: " + e.getMessage());
         }
 
         return lista;
     }
-
+    /**
+     * --------------------------------------------------------------
+     * ELIMINAR UN MOVIMIENTO POR ID
+     * --------------------------------------------------------------
+     */
     public boolean eliminarMovimiento(int idMovimiento) {
+
         String sql = "DELETE FROM movimiento_cuenta WHERE id_movimiento = ?";
+
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idMovimiento);
+
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.err.println("Error al eliminar movimiento: " + e.getMessage());
+            System.err.println("❌ Error eliminarMovimiento: " + e.getMessage());
+            return false;
+        }
+    }
+    /**
+     * --------------------------------------------------------------
+     * Registrar movimiento SIN especificar conexión.
+     * Este método se usa fuera de ventas y crea su propia conexión.
+     * --------------------------------------------------------------
+     */
+    public boolean registrarMovimiento(MovimientoCuenta mov) {
+        try (Connection conn = ConexionDB.obtenerConexion()) {
+            return registrarMovimiento(mov, conn); // llama al método interno con conexión
+        } catch (SQLException e) {
+            System.err.println("❌ Error registrarMovimiento (sin conn): " + e.getMessage());
             return false;
         }
     }
 
-    public MovimientoCuenta buscarPorId(int idMovimiento) {
-        String sql = "SELECT * FROM movimiento_cuenta WHERE id_movimiento = ?";
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setInt(1, idMovimiento);
-            ResultSet rs = stmt.executeQuery();
 
-            if (rs.next()) {
-                return mapearMovimiento(rs);
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Error al buscar movimiento por ID: " + e.getMessage());
-        }
-
-        return null;
-    }
-
-    public List<MovimientoCuenta> filtrarPorTipo(TipoMovimiento tipo) {
-        List<MovimientoCuenta> lista = new ArrayList<>();
-        String sql = "SELECT * FROM movimiento_cuenta WHERE tipo = ? ORDER BY fecha DESC";
-
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, tipo.toString());
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                MovimientoCuenta mov = mapearMovimiento(rs);
-                lista.add(mov);
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Error al filtrar movimientos por tipo: " + e.getMessage());
-        }
-
-        return lista;
-    }
-
-    public boolean actualizarMovimiento(MovimientoCuenta movimiento) {
-        String sql = "UPDATE movimiento_cuenta SET cuenta_id = ?, tipo = ?, monto = ?, fecha = ?, observacion = ? WHERE id_movimiento = ?";
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, movimiento.getCuentaId());
-            stmt.setString(2, movimiento.getTipo().toString());
-            stmt.setBigDecimal(3, movimiento.getMonto());
-            stmt.setTimestamp(4, Timestamp.valueOf(movimiento.getFecha()));
-            stmt.setString(5, movimiento.getObservacion());
-            stmt.setInt(6, movimiento.getIdMovimiento());
-
-            return stmt.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            System.err.println("Error al actualizar movimiento: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // -----------------------------------
-    // Nuevos métodos con conexión externa (para transacciones)
-    // -----------------------------------
-
-    public boolean registrarMovimiento(MovimientoCuenta movimiento, Connection conn) throws SQLException {
-        String sql = "INSERT INTO movimiento_cuenta (cuenta_id, tipo, monto, fecha, observacion) VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, movimiento.getCuentaId());
-            stmt.setString(2, movimiento.getTipo().toString());
-            stmt.setBigDecimal(3, movimiento.getMonto());
-            stmt.setTimestamp(4, Timestamp.valueOf(movimiento.getFecha()));
-            stmt.setString(5, movimiento.getObservacion());
-            return stmt.executeUpdate() > 0;
-        }
-    }
-
-    public boolean actualizarMovimiento(MovimientoCuenta movimiento, Connection conn) throws SQLException {
-        String sql = "UPDATE movimiento_cuenta SET cuenta_id = ?, tipo = ?, monto = ?, fecha = ?, observacion = ? WHERE id_movimiento = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, movimiento.getCuentaId());
-            stmt.setString(2, movimiento.getTipo().toString());
-            stmt.setBigDecimal(3, movimiento.getMonto());
-            stmt.setTimestamp(4, Timestamp.valueOf(movimiento.getFecha()));
-            stmt.setString(5, movimiento.getObservacion());
-            stmt.setInt(6, movimiento.getIdMovimiento());
-            return stmt.executeUpdate() > 0;
-        }
-    }
-
-    public boolean eliminarMovimiento(int idMovimiento, Connection conn) throws SQLException {
-        String sql = "DELETE FROM movimiento_cuenta WHERE id_movimiento = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, idMovimiento);
-            return stmt.executeUpdate() > 0;
-        }
-    }
-
-    // -----------------------------------
-    // Método auxiliar para mapear ResultSet
-    // -----------------------------------
+    /**
+     * --------------------------------------------------------------
+     * MAPEO INTERNO DE RESULTSET → OBJETO MovimientoCuenta
+     * --------------------------------------------------------------
+     */
     private MovimientoCuenta mapearMovimiento(ResultSet rs) throws SQLException {
+
         MovimientoCuenta mov = new MovimientoCuenta();
+
         mov.setIdMovimiento(rs.getInt("id_movimiento"));
         mov.setCuentaId(rs.getInt("cuenta_id"));
+
+        // Convierte string → enum de forma segura
         mov.setTipo(TipoMovimiento.fromString(rs.getString("tipo")));
+
+        mov.setOrigen(rs.getString("origen"));
         mov.setMonto(rs.getBigDecimal("monto"));
-        mov.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
+
+        Timestamp ts = rs.getTimestamp("fecha");
+        mov.setFecha(ts != null ? ts.toLocalDateTime() : LocalDateTime.now());
+
         mov.setObservacion(rs.getString("observacion"));
+
         return mov;
     }
 }

@@ -1,51 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Pos?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.minimarket.app.controlador.LoginController"
-            stylesheets="@/estilos/estilos.css"
-            prefWidth="400.0" prefHeight="500.0"
-            styleClass="fondo">
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.minimarket.app.controlador.LoginController"
+           stylesheets="@/estilos/login_styles.css"
+           style="-fx-background-color: #ECEFF1;">
 
+    <!-- CONTENEDOR PRINCIPAL COMO UN CARD (tarjeta Android Material) -->
     <VBox alignment="CENTER" spacing="20"
-          AnchorPane.topAnchor="60.0"
-          AnchorPane.leftAnchor="30.0"
-          AnchorPane.rightAnchor="30.0">
+          maxWidth="360" minWidth="360"
+          style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20;
+                 -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.18), 15, 0, 0, 6);">
 
-        <!-- Título -->
-        <Label text="🔐 Bienvenido" styleClass="titulo-ios"/>
+        <!-- LOGO -->
+        <ImageView fx:id="imgLogo" fitHeight="120" fitWidth="120"/>
 
-        <!-- Campo usuario -->
-        <TextField fx:id="txtUsername"
-                   promptText="Usuario"
-                   styleClass="input-ios"
-                   maxWidth="250"/>
+        <!-- TÍTULO -->
+        <Label text="Bienvenido"
+               style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #37474F;"/>
 
-        <!-- Campo contraseña -->
-        <PasswordField fx:id="txtPassword"
-                       promptText="Contraseña"
-                       styleClass="input-ios"
-                       maxWidth="250"/>
+        <!-- CAMPO USUARIO -->
+        <VBox spacing="5" alignment="CENTER_LEFT">
+            <Label text="Usuario" style="-fx-font-size: 14px; -fx-text-fill: #546E7A;"/>
+            <TextField fx:id="txtUsuario" promptText="Ingrese su usuario" />
+        </VBox>
 
-        <!-- Botón iniciar sesión -->
+        <!-- CAMPO CONTRASEÑA -->
+        <VBox spacing="5" alignment="CENTER_LEFT">
+            <Label text="Contraseña" style="-fx-font-size: 14px; -fx-text-fill: #546E7A;"/>
+            <PasswordField fx:id="txtClave" promptText="Ingrese su contraseña" />
+        </VBox>
+
+        <!-- MENSAJE DE ERROR -->
+        <Label fx:id="lblMensaje" text="" style="-fx-text-fill: red;"/>
+
+        <!-- BOTONES PRINCIPALES -->
         <Button text="Iniciar Sesión"
-                onAction="#iniciarSesion"
-                styleClass="boton-ios"
-                maxWidth="180"/>
+                onAction="#onLogin"
+                styleClass="btn-primary"
+                maxWidth="Infinity"/>
 
-        <!-- Enlace para recuperar contraseña -->
+        <!-- BOTÓN MANUAL -->
+        <Button text=" Manual de Usuario"
+                onAction="#abrirManualPDF"
+                styleClass="btn-secondary"
+                maxWidth="Infinity"/>
+
+        <!-- RECUPERAR CONTRASEÑA -->
         <Hyperlink text="¿Olvidaste tu contraseña?"
                    onAction="#recuperarContrasena"
-                   styleClass="link-ios"/>
-
-        <!-- Mensaje de estado -->
-        <Label fx:id="lblMensaje"
-               id="lblMensaje"
-               wrapText="true"
-               maxWidth="280"/>
+                   style="-fx-text-fill: #0288D1;"/>
     </VBox>
-</AnchorPane>
+
+</StackPane>

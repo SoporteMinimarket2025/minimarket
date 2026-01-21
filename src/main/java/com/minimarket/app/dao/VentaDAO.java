@@ -1,125 +1,97 @@
 package com.minimarket.app.dao;
 
 import com.minimarket.app.config.ConexionDB;
+import com.minimarket.app.modelo.DetalleVenta;
 import com.minimarket.app.modelo.FormaPago;
 import com.minimarket.app.modelo.Venta;
 
-import java.math.BigDecimal;
 import java.sql.*;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DAO para la entidad Venta.
+ * - insertarVenta(venta, conn) -> inserta usando conexión externa (recomendado)
+ * - actualizarRutaTicket(idVenta, ruta, conn) -> actualiza ruta usando conexión externa
+ * - obtenerVentaPorId(id) -> versión de solo lectura (usa conexión propia)
+ */
 public class VentaDAO {
 
-    // Inserta venta usando conexión externa (para transacción)
+    /**
+     * Inserta la venta usando la conexión externa (no cierra la conexión).
+     * Devuelve el id generado o -1 si falla.
+     */
     public int insertarVenta(Venta venta, Connection conn) throws SQLException {
-        String sql = "INSERT INTO venta (clienteId, usuarioId, fecha, total, formaPago) VALUES (?, ?, ?, ?, ?)";
-        int idGenerado = -1;
+        String sql = """
+            INSERT INTO venta (clienteId, usuarioId, fecha, total, formaPago, pagada, pago_recibido)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
 
         try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            // Cliente puede ser null
-            if (venta.getClienteId() != null && venta.getClienteId() > 0) {
-                stmt.setInt(1, venta.getClienteId());
-            } else {
-                stmt.setNull(1, Types.INTEGER);
-            }
+
+            if (venta.getClienteId() != null) stmt.setInt(1, venta.getClienteId());
+            else stmt.setNull(1, Types.INTEGER);
 
             stmt.setInt(2, venta.getUsuarioId());
             stmt.setTimestamp(3, Timestamp.valueOf(venta.getFecha()));
             stmt.setBigDecimal(4, venta.getTotal());
             stmt.setString(5, venta.getFormaPago().name());
+            stmt.setBoolean(6, venta.isPagada());
+            stmt.setBigDecimal(7, venta.getPagoRecibido());
 
-            int affectedRows = stmt.executeUpdate();
-            if (affectedRows > 0) {
+            int filas = stmt.executeUpdate();
+            if (filas > 0) {
                 try (ResultSet rs = stmt.getGeneratedKeys()) {
-                    if (rs.next()) {
-                        idGenerado = rs.getInt(1);
-                        venta.setIdVenta(idGenerado);
-                    }
+                    if (rs.next()) return rs.getInt(1);
                 }
             }
-        }
-        return idGenerado;
-    }
-
-    // Método sin transacción (para consultas normales)
-    public int insertarVenta(Venta venta) {
-        try (Connection conn = ConexionDB.obtenerConexion()) {
-            return insertarVenta(venta, conn);
-        } catch (SQLException e) {
-            System.err.println("❌ Error al insertar venta: " + e.getMessage());
             return -1;
         }
     }
 
-    // Obtener venta por ID
-    public Venta obtenerVentaPorId(int idVenta) {
-        Venta venta = null;
-        String sql = "SELECT * FROM venta WHERE idVenta = ?";
+    /**
+     * Actualiza la ruta_ticket usando la conexión externa.
+     * De esta forma evitamos abrir otra conexión dentro de la transacción.
+     */
+    public boolean actualizarRutaTicket(int idVenta, String ruta, Connection conn) {
+        String sql = "UPDATE venta SET ruta_ticket = ? WHERE idVenta = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, ruta);
+            stmt.setInt(2, idVenta);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("❌ Error en actualizarRutaTicket: " + e.getMessage());
+            return false;
+        }
+    }
 
+    /**
+     * Obtiene una venta por su id (operación de solo lectura, usa su propia conexión).
+     */
+    public Venta obtenerVentaPorId(int idVenta) {
+        String sql = "SELECT * FROM venta WHERE idVenta = ?";
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idVenta);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                venta = new Venta();
-                venta.setIdVenta(rs.getInt("idVenta"));
-
-                int clienteId = rs.getInt("clienteId");
-                venta.setClienteId(rs.wasNull() ? null : clienteId);
-
-                venta.setUsuarioId(rs.getInt("usuarioId"));
-                venta.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
-                venta.setTotal(rs.getBigDecimal("total"));
-                venta.setFormaPago(FormaPago.valueOf(rs.getString("formaPago")));
-
-                venta.setDetalles(new DetalleVentaDAO().obtenerDetallesPorVenta(idVenta));
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Venta venta = new Venta();
+                    venta.setIdVenta(rs.getInt("idVenta"));
+                    venta.setClienteId(rs.getInt("clienteId"));
+                    venta.setUsuarioId(rs.getInt("usuarioId"));
+                    venta.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
+                    venta.setTotal(rs.getBigDecimal("total"));
+                    venta.setFormaPago(FormaPago.valueOf(rs.getString("formaPago")));
+                    venta.setPagada(rs.getBoolean("pagada"));
+                    venta.setPagoRecibido(rs.getBigDecimal("pago_recibido"));
+                    venta.setRutaTicket(rs.getString("ruta_ticket"));
+                    return venta;
+                }
             }
 
         } catch (SQLException e) {
-            System.err.println("❌ Error al obtener venta por ID: " + e.getMessage());
+            System.err.println("❌ Error obteniendo venta por ID: " + e.getMessage());
         }
-
-        return venta;
-    }
-
-    public List<Venta> obtenerTodas() {
-        List<Venta> lista = new ArrayList<>();
-        String sql = "SELECT * FROM venta ORDER BY fecha DESC";
-
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                Venta venta = new Venta();
-                venta.setIdVenta(rs.getInt("idVenta"));
-
-                int clienteId = rs.getInt("clienteId");
-                venta.setClienteId(rs.wasNull() ? null : clienteId);
-
-                venta.setUsuarioId(rs.getInt("usuarioId"));
-                venta.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
-                venta.setTotal(rs.getBigDecimal("total"));
-                venta.setFormaPago(FormaPago.valueOf(rs.getString("formaPago")));
-
-                venta.setDetalles(new DetalleVentaDAO().obtenerDetallesPorVenta(venta.getIdVenta()));
-
-                lista.add(venta);
-            }
-
-        } catch (SQLException e) {
-            System.err.println("❌ Error al obtener todas las ventas: " + e.getMessage());
-        }
-
-        return lista;
-    }
-
-    // Método para obtener conexión externa
-    public Connection getConnection() throws SQLException {
-        return ConexionDB.obtenerConexion();
+        return null;
     }
 }

@@ -5,87 +5,51 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class Venta {
-    private int idVenta;
-    private Integer clienteId; // ahora puede ser null
-    private int usuarioId;
+
+    private Integer idVenta;
+    private Integer clienteId;
+    private Integer usuarioId;
     private LocalDateTime fecha;
     private BigDecimal total;
+    private BigDecimal pagoRecibido;
+    private boolean pagada;
     private FormaPago formaPago;
-    private BigDecimal pagoRecibido; // 💵 Nuevo campo
+    private Integer idFactura;
+    private String rutaTicket;
     private List<DetalleVenta> detalles;
 
-    public int getIdVenta() {
-        return idVenta;
-    }
+    // Getters y setters
 
-    public void setIdVenta(int idVenta) {
-        this.idVenta = idVenta;
-    }
+    public Integer getIdVenta() { return idVenta; }
+    public void setIdVenta(Integer idVenta) { this.idVenta = idVenta; }
 
-    public Integer getClienteId() {
-        return clienteId;
-    }
+    public Integer getClienteId() { return clienteId; }
+    public void setClienteId(Integer clienteId) { this.clienteId = clienteId; }
 
-    public void setClienteId(Integer clienteId) {
-        this.clienteId = clienteId;
-    }
+    public Integer getUsuarioId() { return usuarioId; }
+    public void setUsuarioId(Integer usuarioId) { this.usuarioId = usuarioId; }
 
-    public int getUsuarioId() {
-        return usuarioId;
-    }
+    public LocalDateTime getFecha() { return fecha; }
+    public void setFecha(LocalDateTime fecha) { this.fecha = fecha; }
 
-    public void setUsuarioId(int usuarioId) {
-        this.usuarioId = usuarioId;
-    }
+    public BigDecimal getTotal() { return total; }
+    public void setTotal(BigDecimal total) { this.total = total; }
 
-    public LocalDateTime getFecha() {
-        return fecha;
-    }
+    public BigDecimal getPagoRecibido() { return pagoRecibido; }
+    public void setPagoRecibido(BigDecimal pagoRecibido) { this.pagoRecibido = pagoRecibido; }
 
-    public void setFecha(LocalDateTime fecha) {
-        this.fecha = fecha;
-    }
+    public boolean isPagada() { return pagada; }
+    public void setPagada(boolean pagada) { this.pagada = pagada; }
 
-    public BigDecimal getTotal() {
-        return total;
-    }
+    public FormaPago getFormaPago() { return formaPago; }
+    public void setFormaPago(FormaPago formaPago) { this.formaPago = formaPago; }
 
-    public void setTotal(BigDecimal total) {
-        this.total = total;
-    }
+    public Integer getIdFactura() { return idFactura; }
+    public void setIdFactura(Integer idFactura) { this.idFactura = idFactura; }
 
-    public FormaPago getFormaPago() {
-        return formaPago;
-    }
+    public String getRutaTicket() { return rutaTicket; }
+    public void setRutaTicket(String rutaTicket) { this.rutaTicket = rutaTicket; }
 
-    public void setFormaPago(FormaPago formaPago) {
-        this.formaPago = formaPago;
-    }
-
-    public BigDecimal getPagoRecibido() {
-        return pagoRecibido;
-    }
-
-    public void setPagoRecibido(BigDecimal pagoRecibido) {
-        this.pagoRecibido = pagoRecibido;
-    }
-
-    public List<DetalleVenta> getDetalles() {
-        return detalles;
-    }
-
-    public void setDetalles(List<DetalleVenta> detalles) {
-        this.detalles = detalles;
-        calcularTotal();
-    }
-
-    private void calcularTotal() {
-        if (detalles != null) {
-            this.total = detalles.stream()
-                    .map(DetalleVenta::getSubtotal)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-        } else {
-            this.total = BigDecimal.ZERO;
-        }
-    }
+    public List<DetalleVenta> getDetalles() { return detalles; }
+    public void setDetalles(List<DetalleVenta> detalles) { this.detalles = detalles; }
 }

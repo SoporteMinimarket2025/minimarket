@@ -2,73 +2,169 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.control.cell.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
-<?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
+<!--
+===========================================================
+ VISTA: movimiento_cuenta.fxml
+ Módulo: Gestión de Movimientos de Cuentas (Créditos / Abonos)
+ Controlador asociado: MovimientoCuentaVistaController.java
+ Autor: Majhury Avirama Velasco
+ Descripción:
+    - Permite consultar movimientos (créditos y abonos)
+    - Registrar nuevos abonos
+    - Exportar movimientos a Excel
+    - Calcular totales y saldos de cuenta
+===========================================================
+-->
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.minimarket.app.vista.MovimientoCuentaVistaController"
-            prefWidth="800" prefHeight="600">
+            prefWidth="900" prefHeight="600"
+            styleClass="modulo-container">
 
-    <VBox spacing="10" AnchorPane.topAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10" AnchorPane.bottomAnchor="10">
-        <Label text="Gestión de Movimientos de Cuenta" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    <!-- Contenedor principal con padding y fondo claro -->
+    <VBox spacing="12"
+          alignment="CENTER"
+    AnchorPane.topAnchor="10"
+    AnchorPane.leftAnchor="10"
+    AnchorPane.rightAnchor="10"
+    AnchorPane.bottomAnchor="10"
+    style="-fx-background-color: #f8fafc;"
+    styleClass="card">
 
-        <!-- Filtros -->
+    <!-- Título principal con emoji -->
+    <Label text="💼 Gestión de Movimientos de Cuenta"
+           styleClass="modulo-titulo"/>
+
+    <!-- Filtros de búsqueda -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <padding>
+            <Insets top="5" right="5" bottom="5" left="5"/>
+        </padding>
+
+        <!-- Entrada para identificación del cliente -->
+        <Label text="🆔 Identificación Cliente:" styleClass="label-bold"/>
+        <TextField fx:id="txtIdentificacionCliente"
+                   promptText="Ingrese cédula del cliente"
+                   prefWidth="160"
+                   styleClass="text-field"/>
+
+        <!-- Combo para tipo de movimiento -->
+        <Label text="🔍 Tipo:" styleClass="label-bold"/>
+        <ComboBox fx:id="cbxTipo"
+                  prefWidth="130"
+                  promptText="Seleccione tipo"
+                  styleClass="combo-box"/>
+
+        <!-- Fecha desde -->
+        <Label text="📅 Desde:" styleClass="label-bold"/>
+        <DatePicker fx:id="dpDesde"
+                    prefWidth="140"
+                    styleClass="date-picker"/>
+
+        <!-- Fecha hasta -->
+        <Label text="📅 Hasta:" styleClass="label-bold"/>
+        <DatePicker fx:id="dpHasta"
+                    prefWidth="140"
+                    styleClass="date-picker"/>
+
+        <!-- Botón buscar con emoji -->
+        <Button text="🔎 Buscar Movimientos"
+                onAction="#onBuscarMovimientos"
+                styleClass="btn-primary"/>
+    </HBox>
+
+    <!-- Tabla principal con movimientos -->
+    <TableView fx:id="tablaMovimientos"
+               prefHeight="320"
+               styleClass="table-view">
+        <columns>
+            <TableColumn fx:id="colTipo"
+                         text="Tipo"
+                         prefWidth="120"/>
+            <TableColumn fx:id="colFecha"
+                         text="Fecha"
+                         prefWidth="180"/>
+            <TableColumn fx:id="colObservacion"
+                         text="Descripción"
+                         prefWidth="280"/>
+            <TableColumn fx:id="colMonto"
+                         text="Monto"
+                         prefWidth="120"/>
+            <TableColumn fx:id="colEliminar"
+                         text="Eliminar ❌"
+                         prefWidth="100"/>
+        </columns>
+    </TableView>
+
+    <!-- Sección para registrar un abono -->
+    <TitledPane text="➕ Registrar Abono"
+                expanded="true"
+                style="-fx-font-weight: bold; -fx-text-fill: #1e3a8a;"
+                styleClass="card">
         <HBox spacing="10">
-            <Label text="Cuenta ID:"/>
-            <TextField fx:id="txtCuentaId" promptText="ID Cliente"/>
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
 
-            <Label text="Tipo:"/>
-            <ComboBox fx:id="cbxTipo" prefWidth="120"/>
+            <Label text="🆔 Identificación Cliente:" styleClass="label-bold"/>
+            <TextField fx:id="txtIdentificacionClienteAbono"
+                       promptText="Cédula o NIT"
+                       prefWidth="150"
+                       styleClass="text-field"/>
 
-            <Label text="Desde:"/>
-            <DatePicker fx:id="dpDesde"/>
+            <Label text="💰 Monto Abono:" styleClass="label-bold"/>
+            <TextField fx:id="txtMontoAbono"
+                       promptText="Ej: 50000"
+                       prefWidth="100"
+                       styleClass="text-field"/>
 
-            <Label text="Hasta:"/>
-            <DatePicker fx:id="dpHasta"/>
-
-            <Button text="Buscar Movimientos" onAction="#onBuscarMovimientos"/>
+            <Button text="✅ Registrar Abono"
+                    onAction="#onRegistrarAbono"
+                    styleClass="btn-primary"/>
         </HBox>
+    </TitledPane>
 
-        <!-- Tabla de movimientos -->
-        <TableView fx:id="tablaMovimientos" prefHeight="300">
-            <columns>
-                <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
-                <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
-                <TableColumn fx:id="colObservacion" text="Descripción" prefWidth="250"/>
-                <TableColumn fx:id="colMonto" text="Monto" prefWidth="100"/>
-                <TableColumn fx:id="colEliminar" text="Eliminar" prefWidth="100"/>
-            </columns>
-        </TableView>
+    <!-- Totales y saldo -->
+    <HBox spacing="30" alignment="CENTER_RIGHT">
+        <padding>
+            <Insets top="10" right="10" bottom="10" left="10"/>
+        </padding>
 
-        <!-- Registro de abono por identificación -->
-        <HBox spacing="10">
-            <Label text="Identificación Cliente:"/>
-            <TextField fx:id="txtIdentificacionCliente" promptText="Cédula o ID" prefWidth="150"/>
+        <Label text="📊 Total Créditos:" styleClass="label-bold"/>
+        <Label fx:id="lblTotalCompra"
+               text="0.00"
+               style="-fx-text-fill: #dc2626; -fx-font-size: 14px;"
+               styleClass="label-bold"/>
 
-            <Label text="Monto Abono:"/>
-            <TextField fx:id="txtMontoAbono" promptText="Monto" prefWidth="100"/>
+        <Label text="💵 Total Abonos:" styleClass="label-bold"/>
+        <Label fx:id="lblTotalAbono"
+               text="0.00"
+               style="-fx-text-fill: #15803d; -fx-font-size: 14px;"
+               styleClass="label-bold"/>
 
-            <Button text="Registrar Abono" onAction="#onRegistrarAbono"/>
-        </HBox>
+        <Label text="⚖️ Saldo:" styleClass="label-bold"/>
+        <Label fx:id="lblSaldo"
+               text="0.00"
+               style="-fx-font-weight: bold; -fx-text-fill: #1e40af; -fx-font-size: 14px;"/>
+    </HBox>
 
-        <!-- Totales -->
-        <HBox spacing="20">
-            <Label text="Total Créditos: "/>
-            <Label fx:id="lblTotalCompra" style="-fx-font-weight: bold;"/>
+    <!-- Botones globales -->
+    <HBox spacing="15" alignment="CENTER_RIGHT">
+        <padding>
+            <Insets top="10" right="10" bottom="10" left="10"/>
+        </padding>
 
-            <Label text="Total Abonos: "/>
-            <Label fx:id="lblTotalAbono" style="-fx-font-weight: bold;"/>
+        <Button text="🗑️ Eliminar Todos"
+                onAction="#onEliminarTodos"
+                styleClass="btn-danger"/>
 
-            <Label text="Saldo: "/>
-            <Label fx:id="lblSaldo" style="-fx-font-weight: bold;"/>
-        </HBox>
+        <Button text="📤 Exportar a Excel"
+                onAction="#onExportarExcel"
+                styleClass="btn-primary"/>
+    </HBox>
 
-        <!-- Botones adicionales -->
-        <HBox spacing="10" alignment="CENTER_RIGHT">
-            <Button text="Eliminar Todos" onAction="#onEliminarTodos"/>
-            <Button text="Exportar a Excel" onAction="#onExportarExcel"/>
-        </HBox>
-    </VBox>
-</AnchorPane>
+</VBox>
+        </AnchorPane>

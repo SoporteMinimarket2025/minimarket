@@ -1,199 +1,270 @@
 package com.minimarket.app.vista;
 
-import com.minimarket.app.controlador.CategoriaController;
 import com.minimarket.app.controlador.ProductoController;
-import com.minimarket.app.modelo.Categoria;
 import com.minimarket.app.modelo.Producto;
-import javafx.beans.property.ReadOnlyObjectWrapper;
-import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.collections.FXCollections;
+import com.minimarket.app.config.ConexionDB;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
+import java.sql.*;
+import java.util.HashMap;
+import java.util.Map;
 
+/**
+ * Controlador de la vista de gestión de productos.
+ */
 public class ProductosVistaController {
 
-    @FXML private TableView<Producto> tablaProductos;
-    @FXML private TableColumn<Producto, Integer> colId;
-    @FXML private TableColumn<Producto, String> colNombre;
-    @FXML private TableColumn<Producto, String> colCategoria;
-    @FXML private TableColumn<Producto, Integer> colStock;
-    @FXML private TableColumn<Producto, String> colFechaVencimiento;
-    @FXML private TableColumn<Producto, String> colFechaEntrada;
-
+    // ===== Elementos FXML =====
+    @FXML private TextField txtId;
+    @FXML private TextField txtCodigo;        // NUEVO campo código
     @FXML private TextField txtNombre;
+    @FXML private TextArea txtDescripcion;
     @FXML private TextField txtPrecio;
-    @FXML private TextField txtStock;
-    @FXML private ComboBox<Categoria> comboCategoria;
-    @FXML private DatePicker dateVencimiento;
-    @FXML private DatePicker dateEntrada;
-    @FXML private TextField txtBuscarNombre;
+    @FXML private ComboBox<String> cbCategoria;
+    @FXML private ComboBox<String> cbProveedor;
+    @FXML private CheckBox chkActivo;
+    @FXML private TableView<Producto> tablaProductos;
+    @FXML private TableColumn<Producto, String> colCodigo;    // NUEVA columna código
+    @FXML private TableColumn<Producto, String> colNombre;
+    @FXML private TableColumn<Producto, String> colDescripcion;
+    @FXML private TableColumn<Producto, Number> colPrecio;
+    @FXML private TableColumn<Producto, String> colCategoria;
+    @FXML private TableColumn<Producto, String> colProveedor;
+    @FXML private TableColumn<Producto, Boolean> colActivo;
+    @FXML private TextField txtBuscar;
 
+    // ===== Atributos internos =====
     private final ProductoController productoController = new ProductoController();
-    private final CategoriaController categoriaController = new CategoriaController();
-    private final ObservableList<Producto> listaProductos = FXCollections.observableArrayList();
-    private Producto productoSeleccionado;
+    private final Map<String, Integer> categoriaMap = new HashMap<>();
+    private final Map<String, Integer> proveedorMap = new HashMap<>();
 
+    // ===== Inicialización =====
     @FXML
     public void initialize() {
-        configurarColumnas();
-        cargarProductos();
+        configurarTabla();
         cargarCategorias();
+        cargarProveedores();
+        listarProductos();
 
-        tablaProductos.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                productoSeleccionado = newVal;
-                cargarFormulario(newVal);
+        // Listener para autocompletar al escribir en txtCodigo
+        txtCodigo.textProperty().addListener((obs, oldText, newText) -> {
+            if (newText != null && !newText.trim().isEmpty()) {
+                ObservableList<Producto> resultados = productoController.buscarPorCodigo(newText.trim());
+                if (!resultados.isEmpty()) {
+                    Producto p = resultados.get(0);  // toma el primer resultado
+                    txtId.setText(String.valueOf(p.getId()));
+                    txtNombre.setText(p.getNombre());
+                    txtDescripcion.setText(p.getDescripcion());
+                    txtPrecio.setText(String.valueOf(p.getPrecio()));
+                    cbCategoria.setValue(p.getCategoriaNombre());
+                    cbProveedor.setValue(p.getProveedorNombre());
+                    chkActivo.setSelected(p.isActivo());
+                } else {
+                    limpiarCamposExceptoCodigo();
+                }
+            } else {
+                limpiarCamposExceptoCodigo();
             }
         });
     }
 
-    private void configurarColumnas() {
-        colId.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getId()));
-        colNombre.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getNombre()));
-        colCategoria.setCellValueFactory(data -> new ReadOnlyStringWrapper(
-                data.getValue().getCategoria() != null ? data.getValue().getCategoria().getNombre() : "Sin categoría"
-        ));
-        colStock.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getStock()));
-        colFechaVencimiento.setCellValueFactory(data -> new ReadOnlyStringWrapper(
-                data.getValue().getFechaVencimiento() != null ? data.getValue().getFechaVencimiento().toString() : "No aplica"
-        ));
-        colFechaEntrada.setCellValueFactory(data -> new ReadOnlyStringWrapper(
-                data.getValue().getFechaEntrada() != null ? data.getValue().getFechaEntrada().toString() : "No registrada"
-        ));
-    }
-
-    @FXML
-    public void cargarProductos() {
-        listaProductos.setAll(productoController.obtenerTodos());
-        tablaProductos.setItems(listaProductos);
+    /**
+     * Configura las columnas de la tabla para que muestren los datos del modelo.
+     */
+    private void configurarTabla() {
+        colCodigo.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getCodigo()));
+        colNombre.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getNombre()));
+        colDescripcion.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getDescripcion()));
+        colPrecio.setCellValueFactory(cell -> new javafx.beans.property.SimpleDoubleProperty(cell.getValue().getPrecio()));
+        colCategoria.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getCategoriaNombre()));
+        colProveedor.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getProveedorNombre()));
+        colActivo.setCellValueFactory(cell -> new javafx.beans.property.SimpleBooleanProperty(cell.getValue().isActivo()));
     }
 
     private void cargarCategorias() {
-        CategoriaController categoriaController = new CategoriaController();
-        List<Categoria> categoriasBD = categoriaController.obtenerTodasLasCategorias();
-        ObservableList<Categoria> categorias = FXCollections.observableArrayList(categoriasBD);
-        comboCategoria.setItems(categorias);
+        try (Connection conn = ConexionDB.obtenerConexion();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT id, nombre FROM categorias")) {
+
+            cbCategoria.getItems().clear();
+            while (rs.next()) {
+                String nombre = rs.getString("nombre");
+                int id = rs.getInt("id");
+                cbCategoria.getItems().add(nombre);
+                categoriaMap.put(nombre, id);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
-    @FXML
-    private void agregarProducto() {
+    private void cargarProveedores() {
+        try (Connection conn = ConexionDB.obtenerConexion();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT id, nombre FROM proveedores")) {
+
+            cbProveedor.getItems().clear();
+            while (rs.next()) {
+                String nombre = rs.getString("nombre");
+                int id = rs.getInt("id");
+                cbProveedor.getItems().add(nombre);
+                proveedorMap.put(nombre, id);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void listarProductos() {
+        ObservableList<Producto> productos = productoController.obtenerTodos();
+        tablaProductos.setItems(productos);
+    }
+
+    /**
+     * Valida que el precio sea un número válido.
+     * @return el precio o null si no es válido.
+     */
+    private Double obtenerPrecioValido() {
         try {
-            String nombre = txtNombre.getText();
-            BigDecimal precio = new BigDecimal(txtPrecio.getText()); // ✅ BigDecimal
-            int stock = Integer.parseInt(txtStock.getText());
-            Categoria categoria = comboCategoria.getValue();
-            LocalDate vencimiento = dateVencimiento.getValue();
-            LocalDate entrada = dateEntrada.getValue() != null ? dateEntrada.getValue() : LocalDate.now();
-
-            if (nombre.isEmpty() || categoria == null) {
-                mostrarAlerta("Campos incompletos", "Por favor completa todos los campos obligatorios.");
-                return;
-            }
-
-            Producto nuevo = new Producto(0, nombre, precio, stock, categoria, vencimiento, entrada);
-            if (productoController.agregar(nuevo)) {
-                mostrarAlerta("✅ Producto agregado", "El producto fue agregado correctamente.");
-                cargarProductos();
-                limpiarFormulario();
-            } else {
-                mostrarAlerta("❌ Error", "No se pudo agregar el producto.");
-            }
+            return Double.parseDouble(txtPrecio.getText().trim());
         } catch (NumberFormatException e) {
-            mostrarAlerta("⚠️ Error de formato", "Verifica que el precio y el stock sean números válidos.");
+            mostrarAlerta("Error", "Precio inválido. Ingrese un número válido.", Alert.AlertType.ERROR);
+            return null;
         }
     }
 
     @FXML
-    private void editarProducto() {
-        if (productoSeleccionado == null) {
-            mostrarAlerta("⚠️ Selección requerida", "Selecciona un producto de la tabla para editar.");
+    private void onAgregar() {
+        if (txtNombre.getText().isEmpty() || txtPrecio.getText().isEmpty()) {
+            mostrarAlerta("Error", "Debe ingresar al menos nombre y precio.", Alert.AlertType.ERROR);
+            return;
+        }
+        Double precio = obtenerPrecioValido();
+        if (precio == null) return;
+
+        Producto producto = new Producto();
+        producto.setCodigo(txtCodigo.getText().trim());
+        producto.setNombre(txtNombre.getText().trim());
+        producto.setDescripcion(txtDescripcion.getText().trim());
+        producto.setPrecio(precio);
+        producto.setCategoriaId(categoriaMap.get(cbCategoria.getValue()));
+        producto.setProveedorId(proveedorMap.get(cbProveedor.getValue()));
+        producto.setActivo(chkActivo.isSelected());
+
+        if (productoController.agregarProducto(producto)) {
+            mostrarAlerta("Éxito", "Producto agregado correctamente.", Alert.AlertType.INFORMATION);
+            listarProductos();
+            limpiarCampos();
+        } else {
+            mostrarAlerta("Error", "No se pudo agregar el producto.", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void onActualizar() {
+        Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarAlerta("Atención", "Debe seleccionar un producto de la tabla.", Alert.AlertType.WARNING);
+            return;
+        }
+        Double precio = obtenerPrecioValido();
+        if (precio == null) return;
+
+        seleccionado.setCodigo(txtCodigo.getText().trim());
+        seleccionado.setNombre(txtNombre.getText().trim());
+        seleccionado.setDescripcion(txtDescripcion.getText().trim());
+        seleccionado.setPrecio(precio);
+        seleccionado.setCategoriaId(categoriaMap.get(cbCategoria.getValue()));
+        seleccionado.setProveedorId(proveedorMap.get(cbProveedor.getValue()));
+        seleccionado.setActivo(chkActivo.isSelected());
+
+        if (productoController.actualizarProducto(seleccionado)) {
+            mostrarAlerta("Éxito", "Producto actualizado correctamente.", Alert.AlertType.INFORMATION);
+            listarProductos();
+            limpiarCampos();
+        } else {
+            mostrarAlerta("Error", "No se pudo actualizar el producto.", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void onEliminar() {
+        Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarAlerta("Atención", "Debe seleccionar un producto de la tabla.", Alert.AlertType.WARNING);
             return;
         }
 
-        try {
-            productoSeleccionado.setNombre(txtNombre.getText());
-            productoSeleccionado.setPrecio(new BigDecimal(txtPrecio.getText())); // ✅ BigDecimal
-            productoSeleccionado.setStock(Integer.parseInt(txtStock.getText()));
-            productoSeleccionado.setCategoria(comboCategoria.getValue());
-            productoSeleccionado.setFechaVencimiento(dateVencimiento.getValue());
-            productoSeleccionado.setFechaEntrada(dateEntrada.getValue());
-
-            if (productoController.actualizar(productoSeleccionado)) {
-                mostrarAlerta("✅ Producto actualizado", "Los cambios fueron guardados.");
-                cargarProductos();
-                limpiarFormulario();
-            } else {
-                mostrarAlerta("❌ Error", "No se pudo actualizar el producto.");
-            }
-        } catch (NumberFormatException e) {
-            mostrarAlerta("⚠️ Error de formato", "Verifica que el precio y stock sean correctos.");
-        }
-    }
-
-    @FXML
-    private void eliminarProducto() {
-        Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
-        if (seleccionado != null) {
-            boolean eliminado = productoController.eliminar(seleccionado.getId());
-            if (eliminado) {
-                mostrarAlerta("✅ Eliminado", "Producto eliminado correctamente.");
-                cargarProductos();
-                limpiarFormulario();
-            } else {
-                mostrarAlerta("❌ Error", "No se pudo eliminar el producto.");
-            }
+        if (productoController.eliminarProducto(seleccionado.getId())) {
+            mostrarAlerta("Éxito", "Producto eliminado correctamente.", Alert.AlertType.INFORMATION);
+            listarProductos();
+            limpiarCampos();
         } else {
-            mostrarAlerta("⚠️ Selección requerida", "Debes seleccionar un producto para eliminar.");
+            mostrarAlerta("Error", "No se pudo eliminar el producto.", Alert.AlertType.ERROR);
         }
     }
 
     @FXML
-    private void buscarPorNombre() {
-        String nombre = txtBuscarNombre.getText();
-        if (nombre.isEmpty()) {
-            cargarProductos();
+    private void onBuscar() {
+        String texto = txtBuscar.getText().trim();
+        if (texto.isEmpty()) {
+            listarProductos();
         } else {
-            listaProductos.setAll(productoController.buscarPorNombre(nombre));
-            tablaProductos.setItems(listaProductos);
+            ObservableList<Producto> resultados = productoController.buscarPorNombre(texto);
+            tablaProductos.setItems(resultados);
         }
     }
 
     @FXML
-    private void filtrarPorVencimiento() {
-        listaProductos.setAll(productoController.obtenerProductosPorVencer(30));
-        tablaProductos.setItems(listaProductos);
+    private void onLimpiar() {
+        limpiarCampos();
     }
 
-    @FXML
-    public void limpiarFormulario() {
+    private void limpiarCampos() {
+        txtId.clear();
+        txtCodigo.clear();
         txtNombre.clear();
+        txtDescripcion.clear();
         txtPrecio.clear();
-        txtStock.clear();
-        comboCategoria.setValue(null);
-        dateVencimiento.setValue(null);
-        dateEntrada.setValue(null);
-        productoSeleccionado = null;
+        cbCategoria.getSelectionModel().clearSelection();
+        cbProveedor.getSelectionModel().clearSelection();
+        chkActivo.setSelected(true);
     }
 
-    private void cargarFormulario(Producto p) {
-        txtNombre.setText(p.getNombre());
-        txtPrecio.setText(p.getPrecio() != null ? p.getPrecio().toPlainString() : ""); // ✅ BigDecimal
-        txtStock.setText(String.valueOf(p.getStock()));
-        comboCategoria.setValue(p.getCategoria());
-        dateVencimiento.setValue(p.getFechaVencimiento());
-        dateEntrada.setValue(p.getFechaEntrada());
+    // Limpia todos los campos excepto el código (para autocompletar)
+    private void limpiarCamposExceptoCodigo() {
+        txtId.clear();
+        txtNombre.clear();
+        txtDescripcion.clear();
+        txtPrecio.clear();
+        cbCategoria.getSelectionModel().clearSelection();
+        cbProveedor.getSelectionModel().clearSelection();
+        chkActivo.setSelected(true);
     }
 
-    private void mostrarAlerta(String titulo, String contenido) {
-        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(contenido);
-        alerta.showAndWait();
+    @FXML
+    private void onSeleccionar(MouseEvent event) {
+        Producto p = tablaProductos.getSelectionModel().getSelectedItem();
+        if (p != null) {
+            txtId.setText(String.valueOf(p.getId()));
+            txtCodigo.setText(p.getCodigo());
+            txtNombre.setText(p.getNombre());
+            txtDescripcion.setText(p.getDescripcion());
+            txtPrecio.setText(String.valueOf(p.getPrecio()));
+            cbCategoria.setValue(p.getCategoriaNombre());
+            cbProveedor.setValue(p.getProveedorNombre());
+            chkActivo.setSelected(p.isActivo());
+        }
+    }
+
+    private void mostrarAlerta(String titulo, String mensaje, Alert.AlertType tipo) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
     }
 }

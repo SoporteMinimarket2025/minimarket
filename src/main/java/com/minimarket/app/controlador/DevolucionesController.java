@@ -1,186 +1,121 @@
 package com.minimarket.app.controlador;
 
-import com.minimarket.app.dao.*;
-import com.minimarket.app.modelo.*;
+import com.minimarket.app.dao.DevolucionesDAO;
+import com.minimarket.app.modelo.Devoluciones;
+import javafx.collections.ObservableList;
 
-import java.math.BigDecimal;
-import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
+/**
+ * CONTROLLER: DEVOLUCIONES
+ *
+ * Función principal:
+ * - Actúa como intermediario entre la VISTA y el DAO
+ * - NO contiene lógica de negocio pesada
+ * - Solo delega operaciones al DAO
+ *
+ * NOTA IMPORTANTE:
+ * - El cálculo de inventario, validaciones y monto
+ *   se realizan en el DAO
+ */
 public class DevolucionesController {
 
-    private final DevolucionesDAO devolucionesDAO;
-    private final ProductoDAO productoDAO = new ProductoDAO();
-    private final VentaDAO ventaDAO = new VentaDAO();
-    private final CuentaDAO cuentaDAO = new CuentaDAO();
-    private final MovimientoCuentaDAO movimientoCuentaDAO = new MovimientoCuentaDAO();
+    /** Acceso a datos */
+    private final DevolucionesDAO dao;
 
-    private static final List<String> ESTADOS_VALIDOS = List.of("PENDIENTE", "APROBADA", "RECHAZADA", "COMPLETADA");
-
-    public DevolucionesController(DevolucionesDAO devolucionesDAO) {
-        this.devolucionesDAO = Objects.requireNonNull(devolucionesDAO, "El DAO de devoluciones no puede ser nulo");
+    /** Constructor */
+    public DevolucionesController() {
+        this.dao = new DevolucionesDAO();
     }
 
-    // ==============================
-    // Validaciones internas
-    // ==============================
-    private void validarId(int id) {
-        if (id <= 0) throw new IllegalArgumentException("El ID debe ser un número positivo.");
+    // =====================================================
+    // 1. LISTAR TODAS LAS DEVOLUCIONES REGISTRADAS
+    // =====================================================
+    /**
+     * Obtiene todas las devoluciones del sistema
+     *
+     * @return ObservableList de devoluciones
+     */
+    public ObservableList<Devoluciones> obtenerDevoluciones() {
+        return dao.obtenerDevoluciones();
     }
 
-    private void validarEstado(String estado) {
-        if (estado == null || !ESTADOS_VALIDOS.contains(estado.toUpperCase())) {
-            throw new IllegalArgumentException("Estado no válido. Los permitidos son: " + ESTADOS_VALIDOS);
-        }
+    // =====================================================
+    // 2. BUSCAR PRODUCTOS DE UNA VENTA POR IDENTIFICACIÓN
+    // =====================================================
+    /**
+     * Devuelve TODOS los productos vendidos en una venta,
+     * usando la identificación del cliente o número de factura.
+     *
+     * IMPORTANTE:
+     * - Retorna una LISTA
+     * - Cada elemento representa un producto vendido
+     *
+     * @param identificacion identificación del cliente
+     * @return lista de productos vendidos
+     */
+    public ObservableList<Devoluciones> buscarProductosVentaPorIdentificacion(String identificacion) {
+        return dao.buscarProductosVentaPorIdentificacion(identificacion);
     }
 
-    private void validarDevolucion(Devoluciones devolucion) {
-        if (devolucion == null) throw new IllegalArgumentException("La devolución no puede ser nula.");
-        if (devolucion.getVentaId() <= 0) throw new IllegalArgumentException("ID de venta inválido.");
-        if (devolucion.getProductoId() <= 0) throw new IllegalArgumentException("ID de producto inválido.");
-        if (devolucion.getCantidad() <= 0) throw new IllegalArgumentException("La cantidad debe ser positiva.");
-        if (devolucion.getMotivo() == null || devolucion.getMotivo().isBlank())
-            throw new IllegalArgumentException("El motivo no puede estar vacío.");
-        if (devolucion.getFechaDevolucion() == null)
-            throw new IllegalArgumentException("La fecha de devolución no puede ser nula.");
-        validarEstado(devolucion.getEstado());
-        if (devolucion.getMontoReembolso() == null || devolucion.getMontoReembolso().signum() < 0)
-            throw new IllegalArgumentException("El monto de reembolso debe ser positivo.");
+    // =====================================================
+    // 3. REGISTRAR UNA DEVOLUCIÓN
+    // =====================================================
+    /**
+     * Registra una devolución en el sistema.
+     *
+     * El objeto devolucion debe contener:
+     * - idVenta
+     * - idDetalle
+     * - idProducto
+     * - cantidad devuelta
+     * - motivo
+     * - idCliente
+     * - idUsuario
+     * - idFactura
+     * - monto
+     *
+     * VALIDACIONES IMPORTANTES (hechas en DAO):
+     * - No devolver más de lo vendido
+     * - Actualizar inventario
+     * - Registrar monto devuelto
+     *
+     * @param devolucion objeto Devoluciones
+     * @return null si fue exitoso, mensaje de error si falla
+     */
+    public String registrarDevolucion(Devoluciones devolucion) {
+        return dao.registrarDevolucion(devolucion);
     }
 
-    // ==============================
-    // CRUD
-    // ==============================
-    public boolean registrarDevolucion(Devoluciones devolucion) {
-        validarDevolucion(devolucion);
-        try {
-            boolean registrada = devolucionesDAO.insertar(devolucion);
-
-            if (registrada && (devolucion.getEstado().equalsIgnoreCase("APROBADA") || devolucion.getEstado().equalsIgnoreCase("COMPLETADA"))) {
-                productoDAO.sumarStock(devolucion.getProductoId(), devolucion.getCantidad());
-            }
-
-            return registrada;
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al registrar devolución", e);
-        }
+    // =====================================================
+    // 4. ELIMINAR DEVOLUCIÓN
+    // =====================================================
+    /**
+     * Elimina una devolución registrada.
+     *
+     * IMPORTANTE:
+     * - Revierte el inventario
+     * - Revierte el monto devuelto
+     *
+     * @param idDevolucion id de la devolución
+     * @return null si fue exitoso, mensaje de error si falla
+     */
+    public String eliminarDevolucion(int idDevolucion) {
+        return dao.eliminarDevolucion(idDevolucion);
     }
 
-    public boolean actualizarDevolucion(Devoluciones devolucion) {
-        validarId(devolucion.getId());
-        validarDevolucion(devolucion);
-
-        try {
-            Optional<Devoluciones> devolucionAnteriorOpt = devolucionesDAO.obtenerPorId(devolucion.getId());
-            if (devolucionAnteriorOpt.isEmpty()) throw new RuntimeException("No existe devolución previa");
-
-            String estadoAnterior = devolucionAnteriorOpt.get().getEstado();
-
-            boolean actualizada = devolucionesDAO.actualizar(devolucion);
-
-            if (actualizada) {
-                if (!estadoAnterior.equalsIgnoreCase(devolucion.getEstado())
-                        && (devolucion.getEstado().equalsIgnoreCase("APROBADA") || devolucion.getEstado().equalsIgnoreCase("COMPLETADA"))) {
-                    productoDAO.sumarStock(devolucion.getProductoId(), devolucion.getCantidad());
-                }
-            }
-
-            return actualizada;
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al actualizar devolución", e);
-        }
-    }
-
-    public boolean eliminarDevolucion(int id) {
-        validarId(id);
-        try {
-            return devolucionesDAO.eliminar(id);
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al eliminar devolución", e);
-        }
-    }
-
-    public Optional<Devoluciones> obtenerDevolucionPorId(int id) {
-        validarId(id);
-        try {
-            return devolucionesDAO.obtenerPorId(id);
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al obtener devolución con ID: " + id, e);
-        }
-    }
-
-    public List<Devoluciones> obtenerTodas() {
-        try {
-            return devolucionesDAO.obtenerTodas();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al obtener devoluciones", e);
-        }
-    }
-
-    public List<String> obtenerEstadosValidos() {
-        return ESTADOS_VALIDOS;
-    }
-
-    // ==============================
-    // Búsquedas adicionales
-    // ==============================
-    public List<Devoluciones> obtenerDevolucionesPorFactura(int ventaId) {
-        try {
-            return devolucionesDAO.obtenerPorNumeroFactura(ventaId);
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al obtener devoluciones por factura", e);
-        }
-    }
-
-    public List<Devoluciones> obtenerDevolucionesPorCedula(String cedula) {
-        try {
-            return devolucionesDAO.obtenerPorCedulaCliente(cedula);
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al obtener devoluciones por cédula", e);
-        }
-    }
-
-    // ==============================
-    // Procesar devolución COMPLETA (stock + crédito)
-    // ==============================
-    public boolean procesarDevolucion(int devolucionId) {
-        try {
-            Optional<Devoluciones> devolucionOpt = devolucionesDAO.obtenerPorId(devolucionId);
-            if (devolucionOpt.isEmpty()) return false;
-            Devoluciones devolucion = devolucionOpt.get();
-
-            // 1️⃣ Sumar stock
-            productoDAO.sumarStock(devolucion.getProductoId(), devolucion.getCantidad());
-
-            // 2️⃣ Reembolso a cuenta (si la venta fue a crédito)
-            Venta venta = ventaDAO.obtenerVentaPorId(devolucion.getVentaId());
-            if (venta != null && venta.getFormaPago() == FormaPago.CREDITO && venta.getClienteId() != null) {
-                Cuenta cuenta = cuentaDAO.obtenerCuentaPorClienteId(venta.getClienteId());
-                if (cuenta != null) {
-                    BigDecimal nuevoSaldo = cuenta.getSaldo().subtract(devolucion.getMontoReembolso());
-                    cuentaDAO.actualizarSaldo(cuenta.getIdCuenta(), nuevoSaldo);
-
-                    MovimientoCuenta movimiento = new MovimientoCuenta();
-                    movimiento.setCuentaId(cuenta.getIdCuenta());
-                    movimiento.setTipo(TipoMovimiento.DEVOLUCION);
-                    movimiento.setMonto(devolucion.getMontoReembolso());
-                    movimiento.setFecha(LocalDateTime.now());
-                    movimiento.setObservacion("Devolución ID " + devolucion.getId());
-                    movimientoCuentaDAO.registrarMovimiento(movimiento);
-                }
-            }
-
-            // 3️⃣ Actualizar estado a COMPLETADA
-            devolucion.setEstado("COMPLETADA");
-            devolucionesDAO.actualizar(devolucion);
-
-            return true;
-        } catch (Exception e) {
-            System.err.println("❌ Error al procesar devolución: " + e.getMessage());
-            return false;
-        }
+    // =====================================================
+    // 5. CONSULTAR DEVOLUCIONES PREVIAS POR PRODUCTO
+    // =====================================================
+    /**
+     * Obtiene la cantidad total devuelta previamente
+     * para un producto específico de una venta.
+     *
+     * Se usa para validar que no se devuelva
+     * más de lo que fue vendido.
+     *
+     * @param idDetalle detalle de venta
+     * @return cantidad devuelta previamente
+     */
+    public int obtenerCantidadDevolucionesPrevias(int idDetalle) {
+        return dao.obtenerCantidadDevolucionesPrevias(idDetalle);
     }
 }

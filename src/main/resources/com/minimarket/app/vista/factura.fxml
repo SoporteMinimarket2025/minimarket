@@ -1,51 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.minimarket.app.vista.FacturaVistaController" spacing="10">
+<VBox xmlns="http://javafx.com/javafx/17.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.minimarket.app.vista.FacturaVistaController"
+      spacing="10">
+
     <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
+        <Insets top="10" right="10" bottom="10" left="10"/>
     </padding>
 
-    <!-- Filtros -->
-    <HBox spacing="10">
-        <TextField fx:id="txtBuscarPorId" promptText="Buscar por ID"/>
+    <!-- Tabla para mostrar las facturas -->
+    <TableView fx:id="tablaFacturas" prefHeight="300" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+            <TableColumn fx:id="colFecha" text="Fecha" prefWidth="100"/>
+            <TableColumn fx:id="colTotal" text="Total" prefWidth="100"/>
+            <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
+            <TableColumn fx:id="colNombreCliente" text="Cliente" prefWidth="150"/>
+        </columns>
+    </TableView>
+
+    <!-- Formulario de registro de factura -->
+    <VBox fx:id="formularioRegistro" spacing="5" visible="false" managed="false" style="-fx-border-color: gray;">
+        <padding>
+            <Insets top="10" right="10" bottom="10" left="10"/>
+        </padding>
+
+        <Label text="Registrar Nueva Factura" style="-fx-font-weight: bold;"/>
+
+        <GridPane hgap="10" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="100" />
+                <ColumnConstraints minWidth="200" />
+            </columnConstraints>
+
+            <Label text="Fecha:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <DatePicker fx:id="dpFecha" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Total:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtTotal" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Tipo:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbTipoNuevaFactura" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Cliente:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbClientes" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <Button text="Guardar Factura" onAction="#onGuardarFactura" maxWidth="150" />
+    </VBox>
+
+    <!-- Filtros para la tabla -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <padding><Insets top="5" right="0" bottom="5" left="0"/></padding>
+
+        <Label text="Filtrar por tipo:"/>
+        <ComboBox fx:id="cmbTipoFactura" prefWidth="120"/>
+        <Label text="Desde:"/>
+        <DatePicker fx:id="dpDesde"/>
+        <Label text="Hasta:"/>
+        <DatePicker fx:id="dpHasta"/>
+        <Button text="Filtrar" onAction="#onFiltrarFacturas"/>
+    </HBox>
+
+    <!-- Búsqueda por ID -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <padding><Insets top="5" right="0" bottom="5" left="0"/></padding>
+
+        <Label text="Buscar por ID:"/>
+        <TextField fx:id="txtBuscarPorId" prefWidth="100"/>
         <Button text="Buscar" onAction="#onBuscarPorId"/>
         <Button text="Mostrar Todo" onAction="#onMostrarTodo"/>
     </HBox>
 
-    <HBox spacing="10">
-        <ComboBox fx:id="cmbTipoFactura" promptText="Tipo Factura"/>
-        <DatePicker fx:id="dpDesde" promptText="Desde"/>
-        <DatePicker fx:id="dpHasta" promptText="Hasta"/>
-        <Button text="Filtrar" onAction="#onFiltrarFacturas"/>
-    </HBox>
+    <!-- Botón para enviar WhatsApp -->
+    <Button text="Enviar WhatsApp" onAction="#onEnviarWhatsApp" maxWidth="150" />
 
-    <!-- Formulario oculto -->
-    <VBox fx:id="formularioRegistro" spacing="10" visible="false" managed="false">
-        <DatePicker fx:id="dpFecha" promptText="Fecha"/>
-        <TextField fx:id="txtTotal" promptText="Total"/>
-        <ComboBox fx:id="cmbTipoNuevaFactura" promptText="Tipo"/>
-        <ComboBox fx:id="cmbClientes" promptText="Cliente"/>
-        <Button text="Guardar" onAction="#onGuardarFactura"/>
-    </VBox>
-
-    <!-- Tabla -->
-    <TableView fx:id="tablaFacturas" prefHeight="400">
-        <columns>
-            <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
-            <TableColumn fx:id="colNombreCliente" text="Cliente" prefWidth="150"/>
-            <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
-            <TableColumn fx:id="colTotal" text="Total" prefWidth="100"/>
-            <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
-        </columns>
-    </TableView>
-
-    <!-- Botón WhatsApp -->
-    <Button text="Enviar WhatsApp" onAction="#onEnviarWhatsApp"/>
-
-    <!-- Campo oculto -->
-    <TextField fx:id="txtOculto" visible="false" managed="false"/>
 </VBox>

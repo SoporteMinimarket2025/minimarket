@@ -73,4 +73,14 @@ public class ClienteController {
             return null;
         }
     }
+
+    public Cliente obtenerClienteGenerico() {
+        try {
+            return clienteDAO.obtenerClienteGenerico();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
 }

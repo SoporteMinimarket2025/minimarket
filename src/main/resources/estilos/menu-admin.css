@@ -1,0 +1,130 @@
+/* ================================
+   SIDEBAR GENERAL
+================================ */
+.sidebar, .vbox-menu {
+    -fx-background-color: #0288d1;
+    -fx-padding: 15;
+}
+
+/* ================================
+   BOTONES DE SIDEBAR
+================================ */
+.sidebar-btn, .menu-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 12 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-border-style: solid;
+}
+
+.sidebar-btn:hover, .menu-btn:hover {
+    -fx-background-color: #039be5;
+    -fx-border-color: #0277bd;
+    -fx-effect: dropshadow(three-pass-box, rgba(3, 155, 229, 0.6), 6, 0, 0, 1);
+}
+
+.sidebar-btn:focused,
+.sidebar-btn.active,
+.menu-btn:focused,
+.menu-btn.active {
+    -fx-background-color: #0277bd;
+    -fx-border-color: #0288d1;
+    -fx-effect: dropshadow(three-pass-box, rgba(1, 87, 155, 0.8), 8, 0, 0, 2);
+}
+
+/* ================================
+   SUBMENÚ
+================================ */
+.submenu {
+    -fx-background-color: transparent;
+}
+
+.submenu-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #bdc3c7;
+    -fx-font-size: 13px;
+    -fx-padding: 8 20;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+}
+
+.submenu-btn:hover {
+    -fx-background-color: #01579b;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(three-pass-box, rgba(1, 87, 155, 0.7), 5, 0, 0, 1);
+}
+
+/* ================================
+   BOTÓN BACKUP (ADMIN)
+================================ */
+.backup-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #a5d6a7;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.backup-btn:hover {
+    -fx-background-color: rgba(76, 175, 80, 0.2);
+    -fx-text-fill: #e8f5e9;
+    -fx-effect: dropshadow(three-pass-box, rgba(76, 175, 80, 0.7), 6, 0, 0, 1);
+}
+
+/* ================================
+   BOTÓN CERRAR SESIÓN
+================================ */
+.btn-cerrar-sesion, .logout-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e74c3c;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 15;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.btn-cerrar-sesion:hover, .logout-btn:hover {
+    -fx-background-color: rgba(231, 76, 60, 0.15);
+}
+
+/* ================================
+   LOGO
+================================ */
+.logo {
+    -fx-font-size: 20px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 10 0 20 0;
+}
+
+/* ================================
+   TOPBAR
+================================ */
+.topbar {
+    -fx-background-color: #0277bd;
+    -fx-padding: 10;
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.topbar-user {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* ================================
+   CONTENIDO PRINCIPAL
+================================ */
+.contenido-principal, .main-content {
+    -fx-background-color: #ecf0f1;
+    -fx-padding: 20;
+}

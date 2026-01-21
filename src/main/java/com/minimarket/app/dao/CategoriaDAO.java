@@ -9,57 +9,78 @@ import java.util.List;
 
 public class CategoriaDAO {
 
-    public void agregarCategoria(String nombre) {
+    public boolean agregarCategoria(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
             System.out.println("El nombre de la categoría no puede estar vacío.");
-            return;
+            return false;
         }
+
         String sql = "INSERT INTO categorias (nombre) VALUES (?)";
+
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, nombre.trim());
-            stmt.executeUpdate();
-            System.out.println("Categoría agregada correctamente: " + nombre);
+            int filas = stmt.executeUpdate();
+
+            return filas > 0;
+
         } catch (SQLException e) {
-            System.out.println("Error al agregar la categoría: " + e.getMessage());
+            System.err.println("Error al agregar la categoría: " + e.getMessage());
+            return false;
         }
     }
 
     public List<Categoria> listarCategorias() {
         List<Categoria> categorias = new ArrayList<>();
         String sql = "SELECT id, nombre FROM categorias";
+
         try (Connection conn = ConexionDB.obtenerConexion();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
+
             while (rs.next()) {
                 categorias.add(new Categoria(rs.getInt("id"), rs.getString("nombre")));
             }
+
         } catch (SQLException e) {
-            System.out.println("Error al obtener las categorías: " + e.getMessage());
+            System.err.println("Error al obtener las categorías: " + e.getMessage());
         }
+
         return categorias;
     }
 
-    public void actualizarCategoria(String nombreAntiguo, String nombreNuevo) {
-        String sql = "UPDATE categorias SET nombre = ? WHERE nombre = ?";
+    public boolean actualizarCategoria(int id, String nombreNuevo) {
+        String sql = "UPDATE categorias SET nombre = ? WHERE id = ?";
+
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, nombreNuevo);
-            stmt.setString(2, nombreAntiguo);
-            stmt.executeUpdate();
+            stmt.setInt(2, id);
+
+            int filas = stmt.executeUpdate();
+            return filas > 0;
+
         } catch (SQLException e) {
-            System.out.println("Error al actualizar la categoría: " + e.getMessage());
+            System.err.println("Error al actualizar la categoría: " + e.getMessage());
+            return false;
         }
     }
 
-    public void eliminarCategoria(String nombre) {
-        String sql = "DELETE FROM categorias WHERE nombre = ?";
+    public boolean eliminarCategoria(int id) {
+        String sql = "DELETE FROM categorias WHERE id = ?";
+
         try (Connection conn = ConexionDB.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, nombre);
-            stmt.executeUpdate();
+
+            stmt.setInt(1, id);
+            int filas = stmt.executeUpdate();
+            return filas > 0;
+
         } catch (SQLException e) {
-            System.out.println("Error al eliminar la categoría: " + e.getMessage());
+            System.err.println("Error al eliminar la categoría: " + e.getMessage());
+            return false;
         }
     }
 }

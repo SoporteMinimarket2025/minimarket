@@ -1,51 +1,60 @@
+/* Fondo general */
 .fondo {
-    -fx-background-color: linear-gradient(to bottom, #f0f3f5, #e2e6ea, #d3d9df); /* tres tonos claros */
-    -fx-padding: 20;
+    -fx-background-color: linear-gradient(to bottom, #f2f2f2, #e6e6e6);
 }
 
-.titulo-ios {
-    -fx-font-size: 26px;
+/* Tarjeta tipo iOS */
+.card-ios {
+    -fx-background-color: white;
+    -fx-padding: 25 20;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 14, 0.2, 0, 4);
+}
+
+/* Título general */
+.titulo {
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-text-fill: #2c3e50;
-    -fx-padding: 10 0 20 0;
+    -fx-text-fill: #222;
 }
 
+/* Inputs estilo iOS */
 .input-ios {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #cfcfcf;
+    -fx-background-color: #F9F9F9;
+    -fx-background-radius: 10;
+    -fx-border-color: #D0D0D0;
     -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 10;
+    -fx-padding: 10 12;
     -fx-font-size: 14px;
-    -fx-pref-height: 40px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 4, 0.5, 0, 1);
 }
 
-.boton-ios {
-    -fx-background-color: #007aff;
+/* Botón principal */
+.boton-primario-ios {
+    -fx-background-color: #4285F4;
     -fx-text-fill: white;
+    -fx-background-radius: 12;
     -fx-font-weight: bold;
-    -fx-background-radius: 10;
-    -fx-font-size: 15px;
-    -fx-pref-height: 40px;
-    -fx-pref-width: 220px;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 5, 0.5, 0, 2);
+    -fx-padding: 10 14;
 }
 
-.boton-ios:hover {
-    -fx-background-color: #005bb5;
+.boton-primario-ios:hover {
+    -fx-background-color: #3367D6;
 }
 
-.link-ios {
-    -fx-text-fill: #007aff;
-    -fx-underline: true;
+/* Botón secundario */
+.boton-secundario-ios {
+    -fx-background-color: #EDEDED;
+    -fx-text-fill: #333;
+    -fx-background-radius: 12;
+    -fx-padding: 10 14;
+}
+
+.boton-secundario-ios:hover {
+    -fx-background-color: #DCDCDC;
+}
+
+/* Mensajes */
+.mensaje {
     -fx-font-size: 13px;
-}
-
-#lblMensaje {
-    -fx-font-size: 13px;
-    -fx-text-fill: red;
-    -fx-font-weight: bold;
-    -fx-padding: 5;
+    -fx-text-alignment: center;
 }

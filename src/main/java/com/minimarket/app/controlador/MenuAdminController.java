@@ -1,146 +1,296 @@
 package com.minimarket.app.controlador;
 
 import com.minimarket.app.modelo.Usuario;
+import com.minimarket.app.util.BackupService;
 import com.minimarket.app.util.Sesion;
-import javafx.event.ActionEvent;
+import javafx.animation.FadeTransition;
+import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
 
 public class MenuAdminController {
 
-    @FXML
-    private Label lblBienvenida;
+    // ===================== TOP BAR =====================
+    @FXML private Label lblBienvenida;
 
+    // ===================== CONTENIDO CENTRAL =====================
+    @FXML private StackPane contenidoPrincipal;
+
+    // ===================== SUBMENÚS =====================
+    @FXML private VBox submenuInventario;
+    @FXML private VBox submenuCuentas;
+
+    // ===================== BOTONES PRINCIPALES =====================
+    @FXML private Button btnDashboard;
+    @FXML private Button btnUsuarios;
+    @FXML private Button btnClientes;
+    @FXML private Button btnInventario;
+    @FXML private Button btnVentas;
+    @FXML private Button btnDevoluciones;
+    @FXML private Button btnCuentas;
+    @FXML private Button btnCerrarSesion;
+
+    // ===================== BOTONES SUBMENÚ INVENTARIO =====================
+    @FXML private Button btnSubProductos;
+    @FXML private Button btnSubCategorias;
+    @FXML private Button btnSubProveedores;
+
+    // ===================== BOTONES SUBMENÚ CUENTAS =====================
+    @FXML private Button btnSubCuentas;
+    @FXML private Button btnSubMovimientosCuenta;
+
+    // ===================== BOTÓN ACTIVO =====================
+    private Button botonActivo;
+
+    // ===================== INICIALIZACIÓN =====================
     @FXML
     public void initialize() {
+
         Usuario usuario = Sesion.getUsuarioActual();
-        lblBienvenida.setText("Bienvenido, " + usuario.getNombre().toUpperCase() + " (ADMIN)");
+        if (usuario != null) {
+            lblBienvenida.setText(
+                    "Bienvenido, " + usuario.getNombre().toUpperCase() + " (ADMIN)"
+            );
+        }
+
+        cerrarSubmenus();
+        abrirDashboard();
+    }
+
+    // ===================== ANIMACIÓN DE VISTAS =====================
+    private void animarNodo(Node nodo) {
+        nodo.setOpacity(0);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(250), nodo);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        TranslateTransition slide = new TranslateTransition(Duration.millis(250), nodo);
+        slide.setFromX(20);
+        slide.setToX(0);
+
+        fade.play();
+        slide.play();
+    }
+
+    // ===================== CARGAR VISTAS =====================
+    private void cargarModulo(String rutaFXML) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(rutaFXML));
+            Node vista = loader.load();
+            contenidoPrincipal.getChildren().setAll(vista);
+            animarNodo(vista);
+        } catch (IOException e) {
+            mostrarError("No se pudo cargar el módulo:\n" + rutaFXML);
+            e.printStackTrace();
+        }
+    }
+
+    // ===================== ALERTA ERROR =====================
+    private void mostrarError(String mensaje) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, mensaje, ButtonType.OK);
+        alert.setHeaderText("Error");
+        alert.show();
+    }
+
+    // ===================== SUBMENÚS =====================
+    private void cerrarSubmenus() {
+        submenuInventario.setVisible(false);
+        submenuInventario.setManaged(false);
+
+        submenuCuentas.setVisible(false);
+        submenuCuentas.setManaged(false);
     }
 
     @FXML
-    private void abrirUsuarios(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/usuario.fxml", "Gestión de Usuarios");
+    private void toggleSubmenuInventario() {
+        boolean abierto = submenuInventario.isVisible();
+        cerrarSubmenus();
+        submenuInventario.setManaged(!abierto);
+        submenuInventario.setVisible(!abierto);
     }
 
     @FXML
-    private void abrirClientes(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/cliente.fxml", "Gestión de Clientes");
+    private void toggleSubmenuCuentas() {
+        boolean abierto = submenuCuentas.isVisible();
+        cerrarSubmenus();
+        submenuCuentas.setManaged(!abierto);
+        submenuCuentas.setVisible(!abierto);
+    }
+
+    // ===================== BOTÓN ACTIVO =====================
+    private void setActiveButton(Button btn) {
+        if (botonActivo != null) {
+            botonActivo.getStyleClass().remove("active");
+        }
+        botonActivo = btn;
+        if (btn != null && !btn.getStyleClass().contains("active")) {
+            btn.getStyleClass().add("active");
+        }
+    }
+
+    // ===================== INVENTARIO =====================
+    @FXML
+    private void btnInventarioClick() {
+        if (submenuInventario.isVisible()) {
+            abrirInventario();
+        } else {
+            toggleSubmenuInventario();
+        }
+    }
+
+    // ===================== NAVEGACIÓN PRINCIPAL =====================
+    @FXML
+    private void abrirDashboard() {
+        setActiveButton(btnDashboard);
+        cargarModulo("/com/minimarket/app/vista/dashboard.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirProveedores(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/proveedor.fxml", "Gestión de Proveedores");
+    private void abrirUsuarios() {
+        setActiveButton(btnUsuarios);
+        cargarModulo("/com/minimarket/app/vista/usuario.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirInventario(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/inventario.fxml", "Inventario");
+    private void abrirClientes() {
+        setActiveButton(btnClientes);
+        cargarModulo("/com/minimarket/app/vista/cliente.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirProductos(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/productos.fxml", "Gestión de Productos");
+    private void abrirVentas() {
+        setActiveButton(btnVentas);
+        cargarModulo("/com/minimarket/app/vista/venta.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirCategorias(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/categoria.fxml", "Categorías");
+    private void abrirDevoluciones() {
+        setActiveButton(btnDevoluciones);
+        cargarModulo("/com/minimarket/app/vista/devoluciones.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirFacturas(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/factura.fxml", "Facturación");
+    private void abrirInventario() {
+        setActiveButton(btnInventario);
+        cargarModulo("/com/minimarket/app/vista/inventario.fxml");
+        cerrarSubmenus();
+    }
+
+    // ===================== SUBMÓDULOS INVENTARIO =====================
+    @FXML
+    private void abrirSubProductos() {
+        setActiveButton(btnSubProductos);
+        cargarModulo("/com/minimarket/app/vista/productos.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirFacturaElectronica(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/facturaElectronica.fxml", "Factura Electrónica");
+    private void abrirSubCategorias() {
+        setActiveButton(btnSubCategorias);
+        cargarModulo("/com/minimarket/app/vista/categoria.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirCuentas(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/cuenta.fxml", "Gestión de Cuentas");
+    private void abrirSubProveedores() {
+        setActiveButton(btnSubProveedores);
+        cargarModulo("/com/minimarket/app/vista/proveedor.fxml");
+        cerrarSubmenus();
+    }
+
+    // ===================== SUBMÓDULOS CUENTAS =====================
+    @FXML
+    private void abrirSubCuentas() {
+        setActiveButton(btnSubCuentas);
+        cargarModulo("/com/minimarket/app/vista/cuenta.fxml");
+        cerrarSubmenus();
     }
 
     @FXML
-    private void abrirMovimientosCuenta(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/movimientocuenta.fxml", "Movimientos de Cuenta");
+    private void abrirSubMovimientosCuenta() {
+        setActiveButton(btnSubMovimientosCuenta);
+        cargarModulo("/com/minimarket/app/vista/movimientocuenta.fxml");
+        cerrarSubmenus();
     }
 
+    // ===================== BACKUP BASE DE DATOS =====================
     @FXML
-    private void abrirVentas(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/venta.fxml", "Gestión de Ventas");
-    }
+    private void onBackup() {
 
-    @FXML
-    private void abrirDevoluciones(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/devoluciones.fxml", "Devoluciones");
-    }
+        Alert confirm = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "¿Deseas realizar un respaldo completo del sistema?\n\n" +
+                        "Se guardará una copia de seguridad de la base de datos.",
+                ButtonType.YES,
+                ButtonType.NO
+        );
 
-    @FXML
-    private void abrirReportes(ActionEvent event) {
-        abrirVentana("/com/minimarket/app/vista/reportes.fxml", "Reportes del Sistema");
-    }
+        if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
 
-    @FXML
-    private void cerrarSesion(ActionEvent event) {
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
-        alerta.setTitle("Cerrar sesión");
-        alerta.setHeaderText(null);
-        alerta.setContentText("¿Deseas cerrar sesión?");
+            boolean resultado = BackupService.realizarBackup();
 
-        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-            Sesion.cerrarSesion();
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.close();
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/minimarket/app/vista/loginview.fxml"));
-                Parent root = loader.load();
-                Stage loginStage = new Stage();
-                loginStage.setTitle("Iniciar Sesión");
-                loginStage.setScene(new Scene(root));
-                loginStage.centerOnScreen();
-                loginStage.setResizable(true);
-                loginStage.show();
-            } catch (IOException e) {
-                e.printStackTrace();
+            if (resultado) {
+                new Alert(
+                        Alert.AlertType.INFORMATION,
+                        "✅ Backup realizado correctamente.\n\n" +
+                                "Ubicación:\nC:\\Minimarket\\backups"
+                ).show();
+            } else {
+                new Alert(
+                        Alert.AlertType.ERROR,
+                        "❌ Error al realizar el backup.\n" +
+                                "Verifica que MySQL esté instalado."
+                ).show();
             }
         }
     }
 
-    // Método reutilizable para abrir cualquier ventana con título personalizado
-    private void abrirVentana(String rutaFXML, String titulo) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(rutaFXML));
-            Parent root = loader.load();
-            Scene scene = new Scene(root);
+    // ===================== CERRAR SESIÓN =====================
+    @FXML
+    private void onCerrarSesion() {
 
-            Stage stage = new Stage();
-            stage.setTitle(titulo);
-            stage.setScene(scene);
-            stage.setResizable(true);
-            stage.centerOnScreen();
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
-            mostrarAlerta("Error", "No se pudo abrir: " + titulo);
+        Alert confirm = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "¿Deseas cerrar sesión?",
+                ButtonType.YES,
+                ButtonType.NO
+        );
+
+        if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+
+            Sesion.cerrarSesion();
+
+            Stage stage = (Stage) lblBienvenida.getScene().getWindow();
+            stage.close();
+
+            try {
+                FXMLLoader loader = new FXMLLoader(
+                        getClass().getResource("/com/minimarket/app/vista/loginview.fxml")
+                );
+
+                Stage loginStage = new Stage();
+                loginStage.setScene(new javafx.scene.Scene(loader.load()));
+                loginStage.setTitle("Iniciar Sesión");
+                loginStage.centerOnScreen();
+                loginStage.show();
+
+            } catch (IOException e) {
+                mostrarError("No se pudo abrir el login.");
+            }
         }
-    }
-
-    private void mostrarAlerta(String titulo, String contenido) {
-        Alert alerta = new Alert(Alert.AlertType.ERROR);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(contenido);
-        alerta.showAndWait();
     }
 }

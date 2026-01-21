@@ -1,25 +1,27 @@
 package com.minimarket.app.modelo;
 
-import java.sql.Date;
+import java.time.LocalDate;
+import java.math.BigDecimal;
 
 public class Factura {
 
     private int idFactura;
-    private Date fecha;
-    private double total;
+    private Integer idCliente;       // nullable
+    private LocalDate fecha;
+    private BigDecimal total;
     private TipoFactura tipo;
-    private int idCliente;
-    private Cliente cliente; // Asociación
+    private Integer codigo;          // nullable
+    private Cliente cliente;         // asociación opcional
 
-    public Factura() {
-    }
+    public Factura() {}
 
-    public Factura(int idFactura, Date fecha, double total, TipoFactura tipo, int idCliente) {
+    public Factura(int idFactura, Integer idCliente, LocalDate fecha, BigDecimal total, TipoFactura tipo, Integer codigo) {
         this.idFactura = idFactura;
+        this.idCliente = idCliente;
         this.fecha = fecha;
         this.total = total;
         this.tipo = tipo;
-        this.idCliente = idCliente;
+        this.codigo = codigo;
     }
 
     public int getIdFactura() {
@@ -30,19 +32,27 @@ public class Factura {
         this.idFactura = idFactura;
     }
 
-    public Date getFecha() {
+    public Integer getIdCliente() {
+        return idCliente;
+    }
+
+    public void setIdCliente(Integer idCliente) {
+        this.idCliente = idCliente;
+    }
+
+    public LocalDate getFecha() {
         return fecha;
     }
 
-    public void setFecha(Date fecha) {
+    public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 
-    public double getTotal() {
+    public BigDecimal getTotal() {
         return total;
     }
 
-    public void setTotal(double total) {
+    public void setTotal(BigDecimal total) {
         this.total = total;
     }
 
@@ -54,12 +64,12 @@ public class Factura {
         this.tipo = tipo;
     }
 
-    public int getIdCliente() {
-        return idCliente;
+    public Integer getCodigo() {
+        return codigo;
     }
 
-    public void setIdCliente(int idCliente) {
-        this.idCliente = idCliente;
+    public void setCodigo(Integer codigo) {
+        this.codigo = codigo;
     }
 
     public Cliente getCliente() {
@@ -70,11 +80,10 @@ public class Factura {
         this.cliente = cliente;
     }
 
-    // ✔️ Útil para ComboBox o tabla
     public String getNombreCliente() {
         return (cliente != null)
                 ? cliente.getNombre() + " " + cliente.getApellido()
-                : "";
+                : "Sin cliente";
     }
 
     @Override

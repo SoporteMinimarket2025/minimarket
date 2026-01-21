@@ -1,176 +1,90 @@
 package com.minimarket.app.modelo;
 
-import javafx.beans.property.*;
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 public class Inventario {
 
-    private final IntegerProperty idProducto = new SimpleIntegerProperty();
-    private final StringProperty nombre = new SimpleStringProperty();
-    private final StringProperty descripcion = new SimpleStringProperty();
-    private final IntegerProperty cantidad = new SimpleIntegerProperty();
-    private final ObjectProperty<BigDecimal> precio = new SimpleObjectProperty<>();
-    private final StringProperty proveedor = new SimpleStringProperty();
-    private final ObjectProperty<LocalDateTime> fechaIngreso = new SimpleObjectProperty<>();
-    private final ObjectProperty<LocalDate> fechaVencimiento = new SimpleObjectProperty<>();
+    private int id;
+    private int productoId;
+    private String codigoProducto;     // Código del producto (solo para mostrar)
+    private String nombreProducto;
+    private int cantidad;
+    private LocalDate fechaVencimiento;
+    private LocalDate fechaEntrada;
 
     public Inventario() {}
 
-    public Inventario(int idProducto, String nombre, String descripcion, int cantidad,
-                      BigDecimal precio, String proveedor,
-                      LocalDateTime fechaIngreso, LocalDate fechaVencimiento) {
-        this.idProducto.set(idProducto);
-        this.nombre.set(nombre);
-        this.descripcion.set(descripcion);
-        this.cantidad.set(cantidad);
-        this.precio.set(precio);
-        this.proveedor.set(proveedor);
-        this.fechaIngreso.set(fechaIngreso);
-        this.fechaVencimiento.set(fechaVencimiento);
+    public Inventario(int id, int productoId, String codigoProducto, String nombreProducto, int cantidad,
+                      LocalDate fechaVencimiento, LocalDate fechaEntrada) {
+        this.id = id;
+        this.productoId = productoId;
+        this.codigoProducto = codigoProducto;
+        this.nombreProducto = nombreProducto;
+        this.cantidad = cantidad;
+        this.fechaVencimiento = fechaVencimiento;
+        this.fechaEntrada = fechaEntrada;
     }
 
-    // Getters y setters con propiedades
+    // Getters y Setters
 
-    public int getIdProducto() {
-        return idProducto.get();
+    public int getId() {
+        return id;
     }
 
-    public void setIdProducto(int idProducto) {
-        this.idProducto.set(idProducto);
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public IntegerProperty idProductoProperty() {
-        return idProducto;
+    public int getProductoId() {
+        return productoId;
     }
 
-    public String getNombre() {
-        return nombre.get();
+    public void setProductoId(int productoId) {
+        this.productoId = productoId;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre.set(nombre);
+    public String getCodigoProducto() {
+        return codigoProducto;
     }
 
-    public StringProperty nombreProperty() {
-        return nombre;
+    public void setCodigoProducto(String codigoProducto) {
+        this.codigoProducto = codigoProducto;
     }
 
-    public String getDescripcion() {
-        return descripcion.get();
+    public String getNombreProducto() {
+        return nombreProducto;
     }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion.set(descripcion);
-    }
-
-    public StringProperty descripcionProperty() {
-        return descripcion;
+    public void setNombreProducto(String nombreProducto) {
+        this.nombreProducto = nombreProducto;
     }
 
     public int getCantidad() {
-        return cantidad.get();
-    }
-
-    public void setCantidad(int cantidad) {
-        this.cantidad.set(cantidad);
-    }
-
-    public IntegerProperty cantidadProperty() {
         return cantidad;
     }
 
-    public BigDecimal getPrecio() {
-        return precio.get();
-    }
-
-    public void setPrecio(BigDecimal precio) {
-        this.precio.set(precio);
-    }
-
-    public ObjectProperty<BigDecimal> precioProperty() {
-        return precio;
-    }
-
-    public String getProveedor() {
-        return proveedor.get();
-    }
-
-    public void setProveedor(String proveedor) {
-        this.proveedor.set(proveedor);
-    }
-
-    public StringProperty proveedorProperty() {
-        return proveedor;
-    }
-
-    public LocalDateTime getFechaIngreso() {
-        return fechaIngreso.get();
-    }
-
-    public void setFechaIngreso(LocalDateTime fechaIngreso) {
-        this.fechaIngreso.set(fechaIngreso);
-    }
-
-    public ObjectProperty<LocalDateTime> fechaIngresoProperty() {
-        return fechaIngreso;
+    public void setCantidad(int cantidad) {
+        this.cantidad = cantidad;
     }
 
     public LocalDate getFechaVencimiento() {
-        return fechaVencimiento.get();
-    }
-
-    public void setFechaVencimiento(LocalDate fechaVencimiento) {
-        this.fechaVencimiento.set(fechaVencimiento);
-    }
-
-    public ObjectProperty<LocalDate> fechaVencimientoProperty() {
         return fechaVencimiento;
     }
 
-    // Métodos de negocio
-
-    public void reducirStock(int cantidad) {
-        if (cantidad > 0 && this.getCantidad() >= cantidad) {
-            this.setCantidad(this.getCantidad() - cantidad);
-        }
+    public void setFechaVencimiento(LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
     }
 
-    public boolean estaVencido() {
-        return getFechaVencimiento() != null && getFechaVencimiento().isBefore(LocalDate.now());
+    public LocalDate getFechaEntrada() {
+        return fechaEntrada;
     }
 
-    public boolean estaPorVencer(int dias) {
-        return getFechaVencimiento() != null &&
-                getFechaVencimiento().isBefore(LocalDate.now().plusDays(dias)) &&
-                !estaVencido();
+    public void setFechaEntrada(LocalDate fechaEntrada) {
+        this.fechaEntrada = fechaEntrada;
     }
 
     @Override
     public String toString() {
-        return "Inventario{" +
-                "idProducto=" + getIdProducto() +
-                ", nombre='" + getNombre() + '\'' +
-                ", descripcion='" + getDescripcion() + '\'' +
-                ", cantidad=" + getCantidad() +
-                ", precio=" + getPrecio() +
-                ", proveedor='" + getProveedor() + '\'' +
-                ", fechaIngreso=" + getFechaIngreso() +
-                ", fechaVencimiento=" + getFechaVencimiento() +
-                '}';
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Inventario)) return false;
-        Inventario that = (Inventario) o;
-        return getIdProducto() == that.getIdProducto();
-    }
-
-    @Override
-    public int hashCode() {
-        return Integer.hashCode(getIdProducto());
+        return nombreProducto + " (Código: " + codigoProducto + ", Stock: " + cantidad + ")";
     }
 }
