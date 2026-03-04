@@ -1,62 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.text.*?>
-<?import javafx.geometry.Pos?>
 
 <StackPane xmlns="http://javafx.com/javafx"
            xmlns:fx="http://javafx.com/fxml"
            fx:controller="com.minimarket.app.controlador.LoginController"
-           stylesheets="@/estilos/login_styles.css"
-           style="-fx-background-color: #ECEFF1;">
+           stylesheets="@/estilos/login_styles.css">
 
-    <!-- CONTENEDOR PRINCIPAL COMO UN CARD (tarjeta Android Material) -->
-    <VBox alignment="CENTER" spacing="20"
-          maxWidth="360" minWidth="360"
-          style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20;
-                 -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.18), 15, 0, 0, 6);">
+    <!-- ============================= -->
+    <!-- SLIDER DE FONDO -->
+    <!-- ============================= -->
+    <ImageView fx:id="imgSlider"
+               fitWidth="1400"
+               fitHeight="800"
+               preserveRatio="false" />
+
+    <!-- ============================= -->
+    <!-- CAPA OSCURA SOBRE EL FONDO -->
+    <!-- ============================= -->
+    <Pane style="-fx-background-color: rgba(0,0,0,0.55);" />
+
+    <!-- ============================= -->
+    <!-- TARJETA PRINCIPAL (CARD) -->
+    <!-- ============================= -->
+    <VBox alignment="CENTER"
+          spacing="20"
+          maxWidth="360"
+          minWidth="360"
+          style="-fx-background-color: white;
+                 -fx-padding: 35;
+                 -fx-background-radius: 20;
+                 -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 20, 0, 0, 8);">
 
         <!-- LOGO -->
-        <ImageView fx:id="imgLogo" fitHeight="120" fitWidth="120"/>
+        <ImageView fx:id="imgLogo"
+                   fitHeight="120"
+                   fitWidth="120" />
 
         <!-- TÍTULO -->
         <Label text="Bienvenido"
-               style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #37474F;"/>
+               style="-fx-font-size: 26px;
+                      -fx-font-weight: bold;
+                      -fx-text-fill: #37474F;" />
 
-        <!-- CAMPO USUARIO -->
+        <!-- USUARIO -->
         <VBox spacing="5" alignment="CENTER_LEFT">
-            <Label text="Usuario" style="-fx-font-size: 14px; -fx-text-fill: #546E7A;"/>
-            <TextField fx:id="txtUsuario" promptText="Ingrese su usuario" />
+            <Label text="Usuario"
+                   style="-fx-font-size: 14px;
+                          -fx-text-fill: #546E7A;" />
+            <TextField fx:id="txtUsuario"
+                       promptText="Ingrese su usuario" />
         </VBox>
 
-        <!-- CAMPO CONTRASEÑA -->
+        <!-- CONTRASEÑA -->
         <VBox spacing="5" alignment="CENTER_LEFT">
-            <Label text="Contraseña" style="-fx-font-size: 14px; -fx-text-fill: #546E7A;"/>
-            <PasswordField fx:id="txtClave" promptText="Ingrese su contraseña" />
+            <Label text="Contraseña"
+                   style="-fx-font-size: 14px;
+                          -fx-text-fill: #546E7A;" />
+            <PasswordField fx:id="txtClave"
+                           promptText="Ingrese su contraseña" />
         </VBox>
 
-        <!-- MENSAJE DE ERROR -->
-        <Label fx:id="lblMensaje" text="" style="-fx-text-fill: red;"/>
+        <!-- MENSAJE -->
+        <Label fx:id="lblMensaje"
+               text=""
+               style="-fx-text-fill: red;" />
 
-        <!-- BOTONES PRINCIPALES -->
+        <!-- BOTÓN LOGIN -->
         <Button text="Iniciar Sesión"
                 onAction="#onLogin"
                 styleClass="btn-primary"
-                maxWidth="Infinity"/>
+                maxWidth="Infinity" />
 
         <!-- BOTÓN MANUAL -->
-        <Button text=" Manual de Usuario"
+        <Button text="Manual de Usuario"
                 onAction="#abrirManualPDF"
                 styleClass="btn-secondary"
-                maxWidth="Infinity"/>
+                maxWidth="Infinity" />
 
-        <!-- RECUPERAR CONTRASEÑA -->
+        <!-- RECUPERAR -->
         <Hyperlink text="¿Olvidaste tu contraseña?"
                    onAction="#recuperarContrasena"
-                   style="-fx-text-fill: #0288D1;"/>
+                   style="-fx-text-fill: #0288D1;" />
+
     </VBox>
 
 </StackPane>
